@@ -41,6 +41,11 @@ goal states its done-check: something the night can run and read on its own.
   which red lines to accept into `sets/elements/test/known.ts` for now, and
   which to work on. All of them are in `known.ts` for now, so the test is
   green; `pnpm --filter @pimpampum/set-elements balance --saved` prints them.
+  Level 10 is the deepest red: the middle fight is over in one round, so
+  reading earns nothing. Doubling hero PV there (2026-11-28, a reverted
+  experiment) only made it two rounds, with reading still at +6 ±14 Elo and
+  defenses adding nothing (−1 ±15): the level-10 blows get past guards, so
+  more PV alone does not answer it.
 - D2. **The bars of the six lights** are "for now" (the owner, 2026-11-28);
   two the assistant flagged as taste: light 4's half of the hand, and the
   3-round floor on fight length (a requirement the owner did not state).

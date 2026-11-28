@@ -755,7 +755,14 @@ never predict worse than the plain sum.
 them, and only its own numbers in the last full rating re-fitted (a rating is
 saved by each set's `balance-report`). On 2026-11-28, from about a thousand
 fights it already predicted better than mElo fitted on everything; it never
-fully catches a full retrain.
+fully catches a full retrain. Checked on the elements set the same day, each tweak reverted after:
+re-rating an unchanged kit reads what the full measurement read (73.0% then
+73.2%, 46.1% then 44.9%); Ventada stripped of its speed and push moved the
+airbender from 73% to 60% and Ventada from carrying to useless; the
+artifex's Bumerang at 4d6 moved the kit from 46% to 77% and made it carry,
+crowding four cards into uselessness; the firebender's Mantell de flames
+emptied lost the kit nothing at level 3 (Bola de foc doubled in worth in its
+place).
 
 **The lights** (`lights.ts`). Each reads one property of the measurement and
 names what tripped it; a light is red only when its whole error bar is past
