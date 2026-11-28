@@ -39,7 +39,8 @@ goal states its done-check: something the night can run and read on its own.
 
 - D1. **The first reading of the elements set** (2026-11-28, `pnpm balance`):
   which red lines to accept into `sets/elements/test/known.ts` for now, and
-  which to work on. See the report in that day's commit message.
+  which to work on. All of them are in `known.ts` for now, so the test is
+  green; `pnpm --filter @pimpampum/set-elements balance --saved` prints them.
 - D2. **The bars of the six lights** are "for now" (the owner, 2026-11-28);
   two the assistant flagged as taste: light 4's half of the hand, and the
   3-round floor on fight length (a requirement the owner did not state).
