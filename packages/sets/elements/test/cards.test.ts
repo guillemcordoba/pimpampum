@@ -9,8 +9,8 @@
  * target policy): the first eligible enemy.
  */
 import { describe, it, expect } from 'vitest';
-import { type ActionDefinition, CombatEngine, DiceRoll, applyKind, firstLegalChooser, withSeed } from '@pimpampum/engine';
-import { attackCard, defenseCard, fighter, focusCard, playRound, type Selection } from '@pimpampum/engine/testing';
+import { type ActionDefinition, CombatEngine, DiceRoll, applyKind, firstLegalChooser, withSeed } from '@pimpampum/rules';
+import { attackCard, defenseCard, fighter, focusCard, playRound, type Selection } from '@pimpampum/rules/testing';
 import { createRegistry, getAction } from '../src/index.js';
 
 const registry = createRegistry();

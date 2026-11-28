@@ -9,14 +9,6 @@
     ".": {
       "types": "./dist/index.d.ts",
       "import": "./dist/index.js"
-    },
-    "./audit": {
-      "types": "./dist/audit/index.d.ts",
-      "import": "./dist/audit/index.js"
-    },
-    "./parallel": {
-      "types": "./dist/parallel/index.d.ts",
-      "import": "./dist/parallel/index.js"
     }
   },
   "scripts": {
@@ -24,7 +16,7 @@
     "test": "vitest run"
   },
   "dependencies": {
-    "@pimpampum/engine": "workspace:*"
+    "@pimpampum/rules": "workspace:*"
   },
   "devDependencies": {
     "typescript": "^5.4.0",

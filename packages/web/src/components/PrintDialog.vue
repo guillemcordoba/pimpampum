@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { reactive, ref, computed } from 'vue';
 import { ALL_SKILLS, ALL_EQUIPMENT, ENEMY_DEFINITIONS } from '@pimpampum/set-fantasy';
-import type { ActionDefinition } from '@pimpampum/engine';
+import type { ActionDefinition } from '@pimpampum/rules';
 import { actionToDisplayProps, equipmentToDisplayProps } from '../composables/useActionDisplay';
 import { printDialogOpen, printingAll, closePrintDialog } from '../composables/usePrintDialog';
 import PrintableCard from './cards/PrintableCard.vue';

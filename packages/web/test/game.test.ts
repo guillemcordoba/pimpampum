@@ -8,7 +8,7 @@
  * never finishes — each would strand a real table mid-fight.
  */
 import { describe, it, expect, beforeEach } from 'vitest';
-import { withSeed } from '@pimpampum/engine';
+import { withSeed } from '@pimpampum/rules';
 import { ALL_SKILLS, buildCharacter, getAction, solveEncounter, unlockedActions } from '@pimpampum/set-fantasy';
 import { useGame, type Game } from '../src/composables/useGame';
 import { heroBuildSpec, heroFromSkill } from '../src/composables/party';

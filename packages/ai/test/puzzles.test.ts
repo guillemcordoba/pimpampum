@@ -9,8 +9,8 @@
 import { describe, it, expect } from 'vitest';
 import {
   ActionType, type ActionDefinition, type Character, CombatEngine, DiceRoll, EffectRegistry, withSeed,
-} from '@pimpampum/engine';
-import { attackCard, defenseCard, fighter, focusCard, playRound } from '@pimpampum/engine/testing';
+} from '@pimpampum/rules';
+import { attackCard, defenseCard, fighter, focusCard, playRound } from '@pimpampum/rules/testing';
 import { aiPolicy, bestResponse, DEFAULT_LOOKAHEAD } from '../src/index.js';
 
 /** Inline effects whose consequences are total, so the right play is unambiguous. */

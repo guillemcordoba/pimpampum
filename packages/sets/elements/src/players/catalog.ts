@@ -1,13 +1,13 @@
-import { ActionDefinition } from '@pimpampum/engine';
+import { ActionDefinition } from '@pimpampum/rules';
 import { SkillDefinition } from './types.js';
 import { WATERBENDER } from './skills/waterbender.js';
 import { EARTHBENDER } from './skills/earthbender.js';
 import { FIREBENDER } from './skills/firebender.js';
 import { AIRBENDER } from './skills/airbender.js';
-import { ACROBACIA, ARTIFEX, MESTRE_ARMES, MESTRE_DEL_XI } from '@pimpampum/set-common';
+import { ACROBACIA, ARTIFEX, MESTRE_ARMES, MESTRE_DEL_XI } from '@pimpampum/set-shared';
 
 /** Every player skill. Enemy skills live in `../enemies/`. Esgrima is shared
- *  with the fantasy set (@pimpampum/set-common): the non-bending swordsman. */
+ *  with the fantasy set (@pimpampum/set-shared): the non-bending swordsman. */
 export const ALL_SKILLS: SkillDefinition[] = [
   WATERBENDER,
   EARTHBENDER,

@@ -1,11 +1,11 @@
-import { createCharacter, Character, ActionDefinition, EquipmentDefinition } from '@pimpampum/engine';
+import { createCharacter, Character, ActionDefinition, EquipmentDefinition } from '@pimpampum/rules';
 import { getAction, unlockedActions } from './catalog.js';
 import { getEquipment } from './equipment/index.js';
 import { getPotion } from './potions/index.js';
 import { COP_DESESPERAT } from './desperation.js';
 
 /** Declared once, beside the party spec that carries it (see `party.ts`). */
-import type { CharacterBuildSpec } from '@pimpampum/bench/gameset';
+import type { CharacterBuildSpec } from '@pimpampum/simulator/gameset';
 export type { CharacterBuildSpec };
 
 /** Build a Character from a spec, resolving action and equipment ids. */

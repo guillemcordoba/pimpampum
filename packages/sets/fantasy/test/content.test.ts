@@ -6,7 +6,7 @@
  * level that teaches nothing.
  */
 import { describe, it, expect } from 'vitest';
-import type { ActionDefinition } from '@pimpampum/engine';
+import type { ActionDefinition } from '@pimpampum/rules';
 import {
   ALL_EQUIPMENT, ALL_POTIONS, ALL_SKILLS, buildCharacter, COP_DESESPERAT, createRegistry, ENEMY_DEFINITIONS,
   fullKitLevel, getAction, getEnemy, unlockedActions,

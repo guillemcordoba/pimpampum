@@ -1,9 +1,5 @@
-/**
- * Install this set before anything measures. `@pimpampum/bench` takes its
- * content as a parameter and throws rather than guess, so every process that
- * measures has to say which set it means — for this package's tests, this one.
- */
-import { useSet } from '@pimpampum/bench';
-import { FANTASY } from '../src/bench/index.js';
+/** Install this set before anything simulates: the simulator takes its content as a parameter. */
+import { useSet } from '@pimpampum/simulator';
+import { FANTASY } from '../src/simulation/index.js';
 
 useSet(FANTASY);

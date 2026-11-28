@@ -1,4 +1,4 @@
-import { ActionType, EffectHandler, StatusBehavior } from '@pimpampum/engine';
+import { ActionType, EffectHandler, StatusBehavior } from '@pimpampum/rules';
 import { SkillDefinition, action, d } from '../../players/types.js';
 import { EnemyDefinition, ICON } from '../types.js';
 import { HARM } from '../../players/effects/helpers.js';

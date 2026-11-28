@@ -1,6 +1,6 @@
 import { needsWeapon } from '@pimpampum/set-fantasy';
-import { ACTION_TYPE_DISPLAY_NAMES, ACTION_TYPE_CSS, ActionType, STAT_ICONS } from '@pimpampum/engine';
-import type { ActionDefinition, EquipmentDefinition } from '@pimpampum/engine';
+import { ACTION_TYPE_DISPLAY_NAMES, ACTION_TYPE_CSS, ActionType, STAT_ICONS } from '@pimpampum/rules';
+import type { ActionDefinition, EquipmentDefinition } from '@pimpampum/rules';
 
 export interface CardStat {
   iconPath: string;

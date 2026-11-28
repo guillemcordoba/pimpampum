@@ -1,4 +1,4 @@
-import { ActionType, Character, EffectContext, EffectHandler, StatusBehavior, expectedBlow } from '@pimpampum/engine';
+import { ActionType, Character, EffectContext, EffectHandler, StatusBehavior, expectedBlow } from '@pimpampum/rules';
 import { SkillDefinition, action, d } from '../types.js';
 import { num } from '../effects/helpers.js';
 import { BURN_KEY } from '../effects/cremat.js';

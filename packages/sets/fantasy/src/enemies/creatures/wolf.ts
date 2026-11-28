@@ -1,4 +1,4 @@
-import { ActionType, EffectHandler, createCharacter, Character } from '@pimpampum/engine';
+import { ActionType, EffectHandler, createCharacter, Character } from '@pimpampum/rules';
 import { SkillDefinition, action, d } from '../../players/types.js';
 import { COP_DESESPERAT } from '../../players/desperation.js';
 import { EnemyDefinition, ICON } from '../types.js';

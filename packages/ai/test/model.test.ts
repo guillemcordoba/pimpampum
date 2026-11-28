@@ -18,7 +18,7 @@
  * round below (§20.4). None would have been caught by a winrate.
  */
 import { describe, it, expect } from 'vitest';
-import { type ActionDefinition, ActionType, type Character, CombatEngine, createCharacter, DiceRoll, EffectRegistry, firstLegalChooser, withSeed } from '@pimpampum/engine';
+import { type ActionDefinition, ActionType, type Character, CombatEngine, createCharacter, DiceRoll, EffectRegistry, firstLegalChooser, withSeed } from '@pimpampum/rules';
 import { estimateExpectedDamage, expectedAttackTotal, lookaheadChooser, positionScore } from '../src/index.js';
 
 function act(id: string, actionType: ActionType, over: Partial<ActionDefinition> = {}): ActionDefinition {

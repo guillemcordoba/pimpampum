@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed } from 'vue';
-import type { ActionInstance, RevealedAction } from '@pimpampum/engine';
+import type { ActionInstance, RevealedAction } from '@pimpampum/rules';
 import type { Game } from '../composables/useGame';
 import CharacterPortrait from './CharacterPortrait.vue';
 import MiniCard from './MiniCard.vue';

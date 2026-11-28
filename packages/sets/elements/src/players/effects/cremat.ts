@@ -1,4 +1,4 @@
-import { Character, EngineApi, applyKind } from '@pimpampum/engine';
+import { Character, EngineApi, applyKind } from '@pimpampum/rules';
 
 /**
  * CREMAT, the set's burn (the user's firebender design, 2026-11-01): the

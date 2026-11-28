@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { ref, computed } from 'vue';
-import { clampFatigue, FATIGUE_LEVEL_NAMES } from '@pimpampum/engine';
+import { clampFatigue, FATIGUE_LEVEL_NAMES } from '@pimpampum/rules';
 import { getSkill, getPotion, getEquipment, kitNeedsWeapon } from '@pimpampum/set-fantasy';
 import { useParties, type HeroSpec } from '../../composables/party';
 import HeroEditor from './HeroEditor.vue';

@@ -1,4 +1,4 @@
-import { EffectHandler } from '@pimpampum/engine';
+import { EffectHandler } from '@pimpampum/rules';
 import { STANDING_WALL_EFFECTS } from './standing-wall.js';
 
 /**

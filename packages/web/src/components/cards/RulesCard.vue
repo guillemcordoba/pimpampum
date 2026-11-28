@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { RULES_SUMMARY } from '@pimpampum/engine';
+import { RULES_SUMMARY } from '@pimpampum/rules';
 import { renderDescription } from '../../composables/useActionDisplay';
 
 const base = import.meta.env.BASE_URL;

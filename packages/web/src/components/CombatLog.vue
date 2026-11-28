@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { ref, watch, nextTick } from 'vue';
-import type { LogEntry } from '@pimpampum/engine';
+import type { LogEntry } from '@pimpampum/rules';
 import { downloadCombatLog } from '../utils/combat-log';
 
 const props = defineProps<{ entries: LogEntry[] }>();

@@ -1,8 +1,8 @@
 /target
 simulator/target/
 node_modules/
-packages/engine/dist/
+packages/rules/dist/
 packages/web/dist/
 .direnv
 dist
-.bench-cache/
+.sim-cache/

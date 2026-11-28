@@ -13,9 +13,15 @@
 import { describe, it, expect, beforeAll } from 'vitest';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { isolated, SMOKE } from '@pimpampum/bench';
+import { isolated, SMOKE } from '@pimpampum/simulator';
 import { ENEMY_DEFINITIONS, SOLVE_MISS_EPSILON, type PartySpec, type PoolSpec } from '../src/index.js';
-import { bodiesFor } from '../src/bench/index.js';
+/** How many bodies of each creature a test encounter fields: a horde, a squad or a boss. */
+const FIELDED: Record<string, number> = {
+  goblin: 6, 'spined-devil': 6, wolf: 6,
+  'goblin-shaman': 3, 'bone-devil': 3, 'stone-golem': 3,
+  basilisk: 1, 'horned-devil': 1,
+};
+const bodiesFor = (enemyId: string): number => FIELDED[enemyId] ?? 3;
 import type { Checked } from './balancer.work.js';
 
 const WORK = path.join(path.dirname(fileURLToPath(import.meta.url)), 'balancer.work.ts');

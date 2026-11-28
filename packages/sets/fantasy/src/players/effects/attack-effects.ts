@@ -1,4 +1,4 @@
-import { EffectHandler, EffectContext, Character, DiceRoll, StatusBehavior, ActionType, random, applyKind } from '@pimpampum/engine';
+import { EffectHandler, EffectContext, Character, DiceRoll, StatusBehavior, ActionType, random, applyKind } from '@pimpampum/rules';
 import { num, str, diceParam, durParam, applyMod, ModKind, HARM } from './helpers.js';
 
 /** Attack-rider effects: modifyAttack adjusts the roll/damage; onAttackHit triggers on a landed hit. */

@@ -27,10 +27,10 @@ KEEP_DAYS=7
 GRACE=30
 STATE="${XDG_STATE_HOME:-$HOME/.local/state}/pimpampum-night"
 mkdir -p "$STATE"
-# What a night measures outlives its worktree: the bench cache is keyed by the
+# What a night measures outlives its worktree: the fight cache is keyed by the
 # sources and the content, so the next night reads every finished chunk while
 # neither changed. Entries nobody wrote for CACHE_DAYS go.
-CACHE="$STATE/bench-cache"
+CACHE="$STATE/sim-cache"
 CACHE_DAYS=14
 mkdir -p "$CACHE"
 find "$CACHE" -type f -mtime +"$CACHE_DAYS" -delete 2>/dev/null || true
@@ -98,8 +98,8 @@ DEADLINE_AT=$(( START + MINUTES * 60 ))
 DEADLINE="$(date -d "@$DEADLINE_AT" +%H:%M)"
 if [ -n "${NIGHT_PROMPT:-}" ]; then PROMPT="$NIGHT_PROMPT"; else PROMPT="$(cat "scripts/night/$JOB.md")"; fi
 RECENT="$(git log --since=7.days --name-only --format= "$BASE" -- 'packages/*.ts' 'packages/*.vue' \
-  | grep -v -e '/calibration-kits/' -e '/dist/' | sort -u | sed 's/^/- /' | head -60)"
-PACKAGES=(engine ai combat-balancer bench playtest sets/common sets/fantasy sets/elements tools web)
+  | grep -v -e '/dist/' | sort -u | sed 's/^/- /' | head -60)"
+PACKAGES=(rules ai encounter-balancer simulator balance sets/shared sets/fantasy sets/elements web)
 ROTATION="packages/${PACKAGES[$(( 10#$(date +%j) % ${#PACKAGES[@]} ))]}"
 PROMPT="${PROMPT//'{{DATE}}'/$DATE}"
 PROMPT="${PROMPT//'{{BRANCH}}'/$BRANCH}"
@@ -114,7 +114,7 @@ printf '%s\n' "$PROMPT" > "$RUN/prompt.txt"
 # --- the session --------------------------------------------------------------------
 SESSION="$(cat /proc/sys/kernel/random/uuid)"
 echo "$SESSION" > "$RUN/session"
-T new-session -d -s "$NAME" -x 220 -y 50 -c "$WT" -e "PATH=$PATH" -e "BENCH_CACHE_DIR=$CACHE" \
+T new-session -d -s "$NAME" -x 220 -y 50 -c "$WT" -e "PATH=$PATH" -e "SIM_CACHE_DIR=$CACHE" \
   "claude --remote-control $NAME --session-id $SESSION --permission-mode auto --effort high \"\$(cat $(printf %q "$RUN/prompt.txt"))\""
 LINK=""
 for _ in $(seq 1 30); do

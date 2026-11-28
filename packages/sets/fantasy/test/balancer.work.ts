@@ -3,21 +3,21 @@
  * encounter against this set's real creatures and re-measure it on dice the
  * solver never saw.
  */
-import { CombatEngine, setAIControlled, withSeed } from '@pimpampum/engine';
+import { CombatEngine, setAIControlled, withSeed } from '@pimpampum/rules';
 import { aiPolicy } from '@pimpampum/ai';
-import { games, searchGames, theRegistry, useSet } from '@pimpampum/bench';
+import { fights, theRegistry, useSet } from '@pimpampum/simulator';
 import {
   buildReferenceParty, buildSolvedEncounter, solveEncounter, type PartySpec, type PoolSpec, type SolvedEncounter,
 } from '../src/index.js';
-import { FANTASY } from '../src/bench/index.js';
+import { FANTASY } from '../src/simulation/index.js';
 
 export interface Checked { solved: SolvedEncounter | null; replay: number; replayGames: number }
 
 /** Solve `pool` for `party` at `target`, then replay it on an independent seed. */
 export function solveAndReplay(pool: PoolSpec[], party: PartySpec, target: number): Checked {
   useSet(FANTASY);
-  const solved = solveEncounter(pool, party, target, { games: games(160), searchGames: searchGames(100) });
-  const n = games(200);
+  const solved = solveEncounter(pool, party, target, { games: fights(160), searchGames: fights(100) });
+  const n = fights(200);
   if (!solved) return { solved, replay: NaN, replayGames: 0 };
   // Replayed at the depth the balancer prices at, with a freshly drawn party
   // each game: grading a depth-1 solve with weaker play would measure the gap

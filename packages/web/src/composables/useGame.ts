@@ -1,7 +1,7 @@
 import { ref, computed } from 'vue';
-import { Character, CombatEngine } from '@pimpampum/engine';
+import { Character, CombatEngine } from '@pimpampum/rules';
 import { aiPolicy } from '@pimpampum/ai';
-import type { ChoicePrompt, LogEntry, RevealedAction, TargetPrompt, TargetRef } from '@pimpampum/engine';
+import type { ChoicePrompt, LogEntry, RevealedAction, TargetPrompt, TargetRef } from '@pimpampum/rules';
 import { createRegistry, buildCharacter, createEnemyFrom, getEnemy } from '@pimpampum/set-fantasy';
 import { takePendingEncounter } from './pendingEncounter';
 import { useParties, heroBuildSpec, type HeroSpec } from './party';

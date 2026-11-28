@@ -1,4 +1,4 @@
-import { ActionType, EffectHandler, FATIGUE_MAX_LEVEL, StatusBehavior } from '@pimpampum/engine';
+import { ActionType, EffectHandler, FATIGUE_MAX_LEVEL, StatusBehavior } from '@pimpampum/rules';
 import { SkillDefinition, action, d, ICON_PREFIX } from '../types.js';
 import { num, diceParam, applyMod, durParam } from '../effects/helpers.js';
 

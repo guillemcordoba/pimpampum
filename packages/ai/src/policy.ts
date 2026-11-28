@@ -1,7 +1,7 @@
 /**
  * THE POLICY — how a character decides what to play.
  *
- * Moved out of `@pimpampum/engine` on 2026-09-22. The engine is the GAME; this
+ * Moved out of `@pimpampum/rules` on 2026-09-22. The engine is the GAME; this
  * is an INSTRUMENT used to measure it, and the two are verified in completely
  * different ways: a fault in `resolution.ts` is a broken game, a fault here is
  * a broken measurement. While the AI lived inside the engine that distinction
@@ -16,7 +16,7 @@ import {
   Character, ActionInstance, ActionDefinition, ActionType, TargetRequirement,
   EffectRegistry, AIContext, AIView, PlannedAction, PendingSummary, DiceRoll, expectedExcess,
   random, availableActionIndices, getActionTargetCount, orderKey, HOOK,
-} from '@pimpampum/engine';
+} from '@pimpampum/rules';
 
 /** Fraction of a character's PV remaining (0..1). */
 function pvFraction(c: Character): number {
@@ -467,7 +467,7 @@ export function pickResolveTargets(
     const others = rest.reduce((s, g) => s + (g.fixedTotal ?? (g.action.dice?.average() ?? 0) + flatOf(g)), 0);
     // Attacks add up: the wall has less left for this blow by what it has met
     // and by what allies have aimed at it; never less than nothing.
-    const used = Math.round(view.guardSpend * (view.guardMetOn(e) + (aimedAt.get(e) ?? 0)));
+    const used = Math.round(view.guardMetOn(e) + (aimedAt.get(e) ?? 0));
     const through = first.fixedTotal !== undefined
       ? expectedExcess(atk.dice, atk.flat, undefined, first.fixedTotal + others - used, armour)
       : expectedExcess(atk.dice, atk.flat, first.action.dice, flatOf(first) + others - used, armour);

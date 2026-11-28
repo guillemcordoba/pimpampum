@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed } from 'vue';
-import type { Character } from '@pimpampum/engine';
-import { STAT_ICONS } from '@pimpampum/engine';
+import type { Character } from '@pimpampum/rules';
+import { STAT_ICONS } from '@pimpampum/rules';
 import { maxCharges } from '@pimpampum/set-fantasy';
 
 const base = import.meta.env.BASE_URL;

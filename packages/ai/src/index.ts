@@ -19,7 +19,7 @@
  * Both return the pair of choosers an engine needs, so a caller wires the AI
  * in once and the engine never learns what it is.
  */
-import type { CombatEngine, Character, ActionDefinition, TargetRequirement } from '@pimpampum/engine';
+import type { CombatEngine, Character, ActionDefinition, TargetRequirement } from '@pimpampum/rules';
 import { selectAction, pickResolveTargets } from './policy.js';
 import { bestResponse, DEFAULT_LOOKAHEAD, searchTargets, type LookaheadOptions } from './lookahead.js';
 
@@ -76,5 +76,3 @@ export function aiPolicy(opts: Partial<LookaheadOptions> = {}): Policy {
   };
 }
 
-export { equilibriumPolicy, DEFAULT_EQUILIBRIUM, FAST_EQUILIBRIUM, MEDIUM_EQUILIBRIUM } from './equilibrium.js';
-export type { EquilibriumPolicy } from './equilibrium.js';

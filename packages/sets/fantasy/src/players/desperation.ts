@@ -1,4 +1,4 @@
-import { ActionDefinition, ActionType } from '@pimpampum/engine';
+import { ActionDefinition, ActionType } from '@pimpampum/rules';
 import { action, d } from './types.js';
 
 /**

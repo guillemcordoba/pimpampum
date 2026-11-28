@@ -1,4 +1,4 @@
-import { ActionType, Character, DiceRoll, EffectHandler, StatusBehavior, random } from '@pimpampum/engine';
+import { ActionType, Character, DiceRoll, EffectHandler, StatusBehavior, random } from '@pimpampum/rules';
 import { SkillDefinition, action, d, ICON_PREFIX } from '../types.js';
 import { standingCoverAction } from '../cards/index.js';
 import { num, HARM } from '../effects/helpers.js';

@@ -10,7 +10,7 @@
  */
 import { describe, it, expect, beforeAll, afterAll } from 'vitest';
 import { solveEncounter, solveEncounterAsync, type PoolSpec } from '../src/index.js';
-import { SMOKE } from '@pimpampum/bench';
+import { SMOKE } from '@pimpampum/simulator';
 import { ChunkPool } from './chunk-pool.js';
 
 const BUDGET_MS = 3000;

@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import type { LogEntry } from '@pimpampum/engine';
+import type { LogEntry } from '@pimpampum/rules';
 import { downloadCombatLog } from '../utils/combat-log';
 
 withDefaults(defineProps<{

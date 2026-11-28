@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
-import { ACTION_TYPE_CSS } from '@pimpampum/engine';
+import { ACTION_TYPE_CSS } from '@pimpampum/rules';
 import { getEnemy, unlockedEnemyActions, getEquipment } from '@pimpampum/set-fantasy';
 import {
   useTrackerSession, deleteTrackerSession, groupName, defaultBodyName, bodyName,

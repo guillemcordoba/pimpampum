@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed } from 'vue';
-import { STAT_ICONS } from '@pimpampum/engine';
+import { STAT_ICONS } from '@pimpampum/rules';
 
 const base = import.meta.env.BASE_URL;
 

@@ -1,4 +1,4 @@
-import { ActionType } from '@pimpampum/engine';
+import { ActionType } from '@pimpampum/rules';
 import { SkillDefinition, action, d, ICON_PREFIX } from '../types.js';
 
 /**

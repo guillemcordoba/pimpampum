@@ -1,5 +1,5 @@
-import { type ActionDefinition, EquipmentDefinition, EquipmentSlot } from '@pimpampum/engine';
-import { kitNeedsWeapon, needsWeapon, weaponFor, WEAPONS } from '@pimpampum/set-common';
+import { type ActionDefinition, EquipmentDefinition, EquipmentSlot } from '@pimpampum/rules';
+import { kitNeedsWeapon, needsWeapon, weaponFor, WEAPONS } from '@pimpampum/set-shared';
 
 const ICON = 'icons/000000/transparent/1x1/';
 
@@ -7,7 +7,7 @@ const ICON = 'icons/000000/transparent/1x1/';
  * The armour this world wears: a lamellar of boiled leather, and the iron
  * plate of the fire empire's soldiers. Same small lever as the fantasy set's
  * (intentions.md, ≤15% of outcome; it need not pay off). And the weapons every
- * set shares (@pimpampum/set-common), for the swordsmen who fight beside the
+ * set shares (@pimpampum/set-shared), for the swordsmen who fight beside the
  * benders.
  *
  * No shield: every main kit here defends with its own element (or its own

@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { STAT_ICONS, FATIGUE_MAX_LEVEL, FATIGUE_LEVEL_NAMES } from '@pimpampum/engine';
+import { STAT_ICONS, FATIGUE_MAX_LEVEL, FATIGUE_LEVEL_NAMES } from '@pimpampum/rules';
 
 const base = import.meta.env.BASE_URL;
 

@@ -5302,7 +5302,7 @@ The budget is not loosened.
 
 ## 49. Trampolí de mans gets the user's rule; the AI's opponent model cannot see what it breaks (2026-10-14, branch `elements-set`)
 
-The user picked rule B (`packages/sets/common/DESIGN.md`): **"Un aliat: el seu
+The user picked rule B (`packages/sets/shared/DESIGN.md`): **"Un aliat: el seu
 atac d'aquest torn es resol ara; si fereix, l'objectiu queda a terra."** Id,
 title, type (Focus) and speed (4) unchanged. One ally, not yourself. When the
 Focus resolves, if that ally's card this round is an Atac that has not
@@ -5413,7 +5413,7 @@ fantasy band (+16.9±1.4) passes only within its error, as in §48.3.
 
 ## 50. Mestre del xi: Entumit becomes −3 to attacks; Desbloquejar el cos replaces Segellar la ferida; "efecte negatiu" is one convention (2026-10-14, branch `elements-set`)
 
-The user's decisions (`packages/sets/common/DESIGN.md`), built as written:
+The user's decisions (`packages/sets/shared/DESIGN.md`), built as written:
 
 - **Entumit**: "Fins al final del torn següent, els seus atacs tenen −3." The
   −3 is on the attack ROLL (the contested total, and so the damage of an
@@ -5440,7 +5440,7 @@ The user's decisions (`packages/sets/common/DESIGN.md`), built as written:
 
 ### 50.2 Efecte negatiu: one convention across both sets
 
-`packages/sets/common/src/effects/harm.ts`. Every status or modifier an enemy
+`packages/sets/shared/src/effects/harm.ts`. Every status or modifier an enemy
 card leaves carries `harm: 1` in its data. Lost actions are `skipTurns` (only
 enemy cards raise it; the one self-stun handler is unused). A status that takes
 the body out of the fight carries `bodyOut: 1` instead, and `clearHarm` leaves
@@ -7137,7 +7137,7 @@ It doesn't hurt on composed cards and leans positive; pooled with archetypes it'
   - `silenced` is set by `silence_on_hit` (`attack-effects.ts:166`) and read nowhere, so the effect does nothing;
   - putrefacció keeps state in a module-level `WeakSet` (`nigromant.ts:36`), which `clone()` doesn't copy, so the AI's simulations get it wrong;
   - the fantasy Mur de pedra's standing guard (`standing-wall.ts:26`) adds no skill level to its roll; the earthbender's dome does.
-- The elements' `status-behaviors.ts` is a byte-for-byte copy of fantasy's, and belongs in `sets/common`.
+- The elements' `status-behaviors.ts` is a byte-for-byte copy of fantasy's, and belongs in `sets/shared`.
 
 ### 59.3 Patches that want a structure (read-only sweep, ranked by benefit for effort)
 0. **Inside the vocabulary change** (the same root as `positionValue`):

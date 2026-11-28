@@ -22,13 +22,14 @@ at night as they do by day.
 ## What you may change
 
 - **Yes:** numbers, small mechanics, the AI, the measurement tools, tests and
-  docs, inside the repo's own rules: an AI change passes the referee audit and
-  the gate's dumb-play duels; rebuild before measuring; one measuring job at a time.
+  docs, inside the repo's own rules: an AI change is judged by its rating
+  against the pool, never tuned to lower a dumb strategy's score; rebuild before
+  measuring; one measuring job at a time.
 - **Only as a proposal in the report:** what a card DOES, a rule in `rules.md`,
   an intention in `intentions.md`, a new card or kit. State the card, the change
   and the measured reason, and leave the code alone.
 - **Never:** push, merge, open a pull request, touch another branch or
-  worktree, edit the pinned calibration copies, change system configuration,
+  worktree, change system configuration,
   or kill a process you did not start.
 - **Measuring:** the owner is away, so use every lane. Never start a run that
   cannot finish by {{DEADLINE}}: time a small one first and extrapolate.

@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed } from 'vue';
-import type { Character } from '@pimpampum/engine';
+import type { Character } from '@pimpampum/rules';
 import type { Game } from '../composables/useGame';
 import CharacterPortrait from './CharacterPortrait.vue';
 

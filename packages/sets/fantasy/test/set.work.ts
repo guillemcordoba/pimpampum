@@ -8,9 +8,9 @@
  * members picked at random — the curve says what armour is worth on a random
  * few, which is a floor on what a table that chooses its wearers would get.
  */
-import { games, searchGames, useSet } from '@pimpampum/bench';
+import { fights, useSet } from '@pimpampum/simulator';
 import { simulateEncounter, solveEncounter, type PoolSpec } from '../src/index.js';
-import { FANTASY } from '../src/bench/index.js';
+import { FANTASY } from '../src/simulation/index.js';
 
 export const PARTY = 4;
 /** Passive-armour values this set equips: cuir (1) and ferro (2). */
@@ -22,9 +22,9 @@ export interface ArmourCurves { label: string; curves: Record<number, ArmourPoin
 export function armourCurves(label: string, pool: PoolSpec[]): ArmourCurves | null {
   useSet(FANTASY);
   const bare = { count: PARTY, levels: 6, armor: 0 };
-  const solved = solveEncounter(pool, bare, 0.65, { searchGames: searchGames(100) });
+  const solved = solveEncounter(pool, bare, 0.65, { searchGames: fights(100) });
   if (!solved || solved.clamped) return null;
-  const n = games(800);
+  const n = fights(800);
   const at = (armor: number[]): number =>
     simulateEncounter(solved.groups, { ...bare, armor }, { games: n, seed: 31337 }).winrate;
   const none: ArmourPoint = { worn: 0, winrate: at(Array(PARTY).fill(0)), games: n };

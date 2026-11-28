@@ -1,8 +1,8 @@
-import { EffectHandler, applyKind } from '@pimpampum/engine';
+import { EffectHandler, applyKind } from '@pimpampum/rules';
 import { num, str, diceParam, durParam, applyMod, ModKind, HARM } from './helpers.js';
 
 /** Defense-rider effects: onDefend runs when a block lands; onBlockFail when it
- *  fails. `counter` is shared with other sets and lives in @pimpampum/set-common. */
+ *  fails. `counter` is shared with other sets and lives in @pimpampum/set-shared. */
 export const DEFENSE_EFFECTS: Record<string, EffectHandler> = {
   // On a successful block, the attacker directly loses PV (spiked / infernal
   // retaliation). Flat `amount`, or `dice` when the retaliation is rolled.

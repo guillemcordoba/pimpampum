@@ -1,5 +1,5 @@
-import { Character, DiceRoll, EffectHandler, StatusBehavior } from '@pimpampum/engine';
-import { ActionType } from '@pimpampum/engine';
+import { Character, DiceRoll, EffectHandler, StatusBehavior } from '@pimpampum/rules';
+import { ActionType } from '@pimpampum/rules';
 import { action, d } from '../types.js';
 import { num, str, diceParam } from '../effects/helpers.js';
 

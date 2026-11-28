@@ -1,4 +1,4 @@
-import { ActionType, Character, DiceRoll, EffectHandler, EngineApi, StatusBehavior } from '@pimpampum/engine';
+import { ActionType, Character, DiceRoll, EffectHandler, EngineApi, StatusBehavior } from '@pimpampum/rules';
 import { SkillDefinition, action, d, ICON_PREFIX } from '../types.js';
 import { num, diceParam } from '../effects/helpers.js';
 

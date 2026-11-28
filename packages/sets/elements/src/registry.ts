@@ -1,4 +1,4 @@
-import { EffectRegistry } from '@pimpampum/engine';
+import { EffectRegistry } from '@pimpampum/rules';
 import { registerSkills } from './players/setup.js';
 import { registerEnemySkills } from './enemies/catalog.js';
 

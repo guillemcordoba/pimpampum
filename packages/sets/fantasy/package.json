@@ -8,30 +8,32 @@
   "scripts": {
     "build": "tsc",
     "test": "vitest run",
-    "calibration:refresh": "tsx scripts/refresh-calibration.ts"
+    "balance": "tsx scripts/balance-report.ts",
+    "rate-kit": "tsx scripts/rate-kit.ts",
+    "play": "tsx scripts/play.ts"
   },
   "dependencies": {
-    "@pimpampum/engine": "workspace:*",
+    "@pimpampum/rules": "workspace:*",
     "@pimpampum/ai": "workspace:*",
-    "@pimpampum/bench": "workspace:*",
-    "@pimpampum/combat-balancer": "workspace:*",
-    "@pimpampum/set-common": "workspace:*"
+    "@pimpampum/encounter-balancer": "workspace:*",
+    "@pimpampum/set-shared": "workspace:*",
+    "@pimpampum/simulator": "workspace:*"
   },
   "devDependencies": {
     "typescript": "^5.4.0",
     "vitest": "^3",
     "fast-check": "^4",
-    "@pimpampum/playtest": "workspace:*",
-    "@types/node": "^22"
+    "@types/node": "^22",
+    "@pimpampum/balance": "workspace:*"
   },
   "exports": {
     ".": {
       "types": "./dist/index.d.ts",
       "import": "./dist/index.js"
     },
-    "./bench": {
-      "types": "./dist/bench/index.d.ts",
-      "import": "./dist/bench/index.js"
+    "./simulation": {
+      "types": "./dist/simulation/index.d.ts",
+      "import": "./dist/simulation/index.js"
     }
   }
 }

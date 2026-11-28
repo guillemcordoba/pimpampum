@@ -29,7 +29,7 @@
 import {
   Character, CombatEngine, ActionType, FATIGUE_MAX_LEVEL, HOOK, fieldValue, random, withSeed, withRng, seededRng, mirrored,
   type ActionDefinition, type TargetRequirement,
-} from '@pimpampum/engine';
+} from '@pimpampum/rules';
 import {
   selectAction, actionOdds, drawAction, pickResolveTargets, expectedAttackTotal, type ActionOdds,
 } from './policy.js';

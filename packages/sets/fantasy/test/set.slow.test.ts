@@ -10,7 +10,9 @@
 import { describe, it, expect, beforeAll } from 'vitest';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { deltaStderr, isolated, SMOKE } from '@pimpampum/bench';
+import { isolated, SMOKE, stderr } from '@pimpampum/simulator';
+
+const deltaStderr = (a: number, na: number, b: number, nb: number): number => Math.hypot(stderr(a, na), stderr(b, nb));
 import { ARMOURS, PARTY, type ArmourCurves, type ArmourPoint } from './set.work.js';
 
 const WORK = path.join(path.dirname(fileURLToPath(import.meta.url)), 'set.work.ts');

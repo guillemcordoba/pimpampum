@@ -1,6 +1,6 @@
-import { type ActionDefinition, ActionType, EquipmentDefinition, EquipmentSlot } from '@pimpampum/engine';
+import { type ActionDefinition, ActionType, EquipmentDefinition, EquipmentSlot } from '@pimpampum/rules';
 import { action, d } from '../types.js';
-import { kitNeedsWeapon, needsWeapon, weaponFor, WEAPONS } from '@pimpampum/set-common';
+import { kitNeedsWeapon, needsWeapon, weaponFor, WEAPONS } from '@pimpampum/set-shared';
 
 const ICON = 'icons/000000/transparent/1x1/';
 
@@ -38,7 +38,7 @@ export const ALL_EQUIPMENT: EquipmentDefinition[] = [
     iconPath: ICON + 'willdabeast/round-shield.svg', slotLabel: 'Escut',
     description: '',
   },
-  // The weapons are shared by every set (@pimpampum/set-common).
+  // The weapons are shared by every set (@pimpampum/set-shared).
   ...WEAPONS,
 ];
 

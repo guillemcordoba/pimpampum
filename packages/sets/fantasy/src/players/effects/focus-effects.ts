@@ -1,4 +1,4 @@
-import { EffectHandler, Character, StatusBehavior, applyKind } from '@pimpampum/engine';
+import { EffectHandler, Character, StatusBehavior, applyKind } from '@pimpampum/rules';
 import { num, str, diceParam, durParam, tspec, resolveTargets, targetReq, applyMod, ModKind, HARM, clearHarm } from './helpers.js';
 
 // Attack rolls against the marked holder get +value (mark_target).
@@ -12,7 +12,7 @@ const MARCA_OBJECTIU: StatusBehavior = {
 const ARMA_ENVERINADA: StatusBehavior = {};
 
 /** Focus effects: resolved in speed order via onResolve. `empower` is shared
- *  with other sets and lives in @pimpampum/set-common. */
+ *  with other sets and lives in @pimpampum/set-shared. */
 export const FOCUS_EFFECTS: Record<string, EffectHandler> = {
   /**
    * Restore PV to the chosen / implied targets.

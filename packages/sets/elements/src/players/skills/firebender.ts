@@ -1,4 +1,4 @@
-import { ActionType, Character, CombatModifier, EffectHandler, EngineApi, StatusBehavior, random } from '@pimpampum/engine';
+import { ActionType, Character, CombatModifier, EffectHandler, EngineApi, StatusBehavior, random } from '@pimpampum/rules';
 import { SkillDefinition, action, d } from '../types.js';
 import { num } from '../effects/helpers.js';
 import { BURN_PV, BURN_TURNS, setAlight } from '../effects/cremat.js';

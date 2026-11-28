@@ -1,36 +1,35 @@
-Run the balance tests and diagnose any failures. Use after any content change (cards, kits, creatures, equipment) — a content change is experimental until simulated.
+Measure a set's balance and diagnose what is red. Use after any content change (cards, kits, creatures, equipment): a content change is experimental until simulated.
 
-**Argument (optional):** a player kit id (e.g. `/analyze berserk`). With it ($ARGUMENTS), measure that kit in full; without, sweep every main kit.
+**Argument (optional):** a player kit id (e.g. `/analyze firebender`). With it ($ARGUMENTS), re-rate that kit quickly against the last full measurement; without, measure the whole set.
 
 ## Steps
 
-1. Build, and run the fast tier — rules, seams, properties and pure verdict rules. It must be green before any measurement means anything:
+1. Build, and run the fast tier. It must be green before any measurement means anything:
 ```bash
 pnpm test 2>&1 | tail -30
 ```
 
-2. Run the kit requirements — one `*.slow.test.ts` per main kit, each a full `analyze` on the real content (minutes per kit; measurements are cached by content fingerprint, so an unchanged kit is free). Record the verdicts as JSON for step 4:
+2. **One kit changed** (an argument was given): re-rate it against the last full measurement at the level that matters (minutes):
 ```bash
-cd packages/sets/fantasy
-SLOW=1 PLAYTEST_RECORD_DIR=/tmp/verdicts npx vitest run test/kits/${ARGUMENTS:-} 2>&1 | tail -60
+pnpm --filter @pimpampum/set-elements rate-kit --kit $ARGUMENTS --level 6
 ```
-For the printed report card of one kit (every number, with its error bar):
+If it says there is no rating for that level yet, run step 3 for that level first. After a run of changes, do step 3 anyway: a re-fit of one kit never fully catches a full measurement.
+
+3. **The whole set**: the six lights at levels 3, 6 and 10, four heroes a side (tens of minutes; fights are cached by content):
 ```bash
-pnpm --filter @pimpampum/tools exec tsx src/kit-analyzer.ts --player <kit>
+pnpm --filter @pimpampum/set-elements balance
 ```
+(`--level 6` for one level; `@pimpampum/set-fantasy` for the other set.)
 
-3. Run the set-level requirement 4, the strategy triangle, after any content change. If the change touched creatures, armour or anything a fight's difficulty rests on, also run the other set-level checks:
-```bash
-SLOW=1 npx vitest run test/triangle.slow.test.ts
-SLOW=1 npx vitest run test/set.slow.test.ts test/balancer.slow.test.ts
-```
-The kit analyzer prints the triangle too with `--triangle`.
+4. Read the report. The six lights are the requirements of `intentions.md` ("What the game must be"):
+   1. **Smart beats dumb**: the best strategy a person can follow beats the best that reads nothing; the whole hand beats attacks alone; defenses and Focus each add something.
+   2. **Classes are balanced**: each kit, under the best strategy for it, wins between 35 and 65 in 100 against the field.
+   3. **No useless card**: a card is worth something in the hand around the level it unlocks, and never costs its side.
+   4. **No card carries its kit** (levels 3 to 6).
+   5. **Battles are short**: the middle fight between good players runs 3 to 6 rounds; stalls stay rare.
+   6. **Nobody dies to what they could not stop.**
+   A red line names what tripped it. "known" lines are in the set's `test/known.ts` with who accepted them and when.
 
-4. Read the output. Four requirements, one intention each (`@pimpampum/playtest` `rules.ts`; per kit through `kitSuite`):
-   1 fights end (the median within 6 rounds, stalls < 2%; the p90 is shown, never failed) · 2 inside the power band (±15pp of neutral) · 3 choosing matters (a random legal card costs at least `MIN_CHOICE_COST` PV per decision against the best one, cross-fitted so noise costs nothing; and no card is NEVER the right play — even where it looks best, the runner-up is clearly better on fresh rollouts). The report card ranks the cards: value against the hand, share as the best play, lead over the runner-up when best, how often the AI plays it · 4 the strategy triangle, set-level (Power > Protect > Aggro > Power).
-   - A test named `— KNOWN to fail: …` is a recorded finding (`test/kits/known.ts`). If it now FAILS, the finding was fixed: delete its entry.
-   - For every other failure explain: **what** the requirement checks, the **numbers** behind the verdict (the verdict's `detail` and the recorded JSON), the **root cause**, and a **suggested fix** (card, handler, or AI — remember a card the AI never plays is usually a blind EVALUATOR, not a weak card: check `positionValue` first).
+5. For each red light, diagnose before proposing: which card, kit or tier, and why (read the card's text and its handler). Explain it as a chain: rule → decision → symptom. Then propose a fix in the order the owner prefers: numbers first (dice, PV, a fatigue cost), a small mechanic second, and anything that changes what a card does goes to the owner as a comment in their design doc, never improvised.
 
-5. Read `intentions.md` and flag any conflict with it. Read the relevant `NEXT-STEPS.md` sections before proposing changes.
-
-6. Present: pass/fail per kit and requirement, each failure's diagnosis and fix, patterns across failures, and anything that moved against the recorded verdicts.
+6. The triangle, the dice ladder and PV are knobs, not requirements: change them to make a light green, never test them for their own sake.

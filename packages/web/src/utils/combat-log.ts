@@ -1,4 +1,4 @@
-import type { LogEntry } from '@pimpampum/engine';
+import type { LogEntry } from '@pimpampum/rules';
 
 /** Download a combat log as a plain-text file, grouped by round. */
 export function downloadCombatLog(entries: LogEntry[]): void {

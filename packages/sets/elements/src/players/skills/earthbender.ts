@@ -1,4 +1,4 @@
-import { ActionType, Character, EffectContext, EffectHandler, StatusBehavior, applyKind, createCharacter } from '@pimpampum/engine';
+import { ActionType, Character, EffectContext, EffectHandler, StatusBehavior, applyKind, createCharacter } from '@pimpampum/rules';
 import { SkillDefinition, action, d } from '../types.js';
 import { applyMod, num } from '../effects/helpers.js';
 import { warded } from '../effects/generic.js';

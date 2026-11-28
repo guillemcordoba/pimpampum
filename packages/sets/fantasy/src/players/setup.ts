@@ -1,4 +1,4 @@
-import { EffectRegistry } from '@pimpampum/engine';
+import { EffectRegistry } from '@pimpampum/rules';
 import { registerAllEffects } from './effects/index.js';
 import { registeredSkills } from './catalog.js';
 

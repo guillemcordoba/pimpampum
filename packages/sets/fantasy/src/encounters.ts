@@ -1,17 +1,17 @@
 /**
  * THE BALANCER, BOUND TO THIS SET.
  *
- * `@pimpampum/combat-balancer` prices a fight by playing it and knows nothing about
+ * `@pimpampum/encounter-balancer` prices a fight by playing it and knows nothing about
  * what it plays; this file is the one place that tells it. Everything the app
  * and the harnesses call — `solveEncounter(pool, party, target)` and friends —
  * is the generic solver with the fantasy set's builders filled in.
  */
-import type { Character, EffectRegistry } from '@pimpampum/engine';
+import type { Character, EffectRegistry } from '@pimpampum/rules';
 import {
   playChunk, simulateEncounter as simulateWith, solveEncounter as solveWith, solveEncounterAsync as solveWithAsync,
   type ChunkJob, type ChunkRunner, type ChunkTotals, type EncounterContent, type FieldedGroup, type PoolSpec,
   type SimOptions, type SimResult, type SolvedEncounter, type SolveOptions,
-} from '@pimpampum/combat-balancer';
+} from '@pimpampum/encounter-balancer';
 import { buildReferenceParty, isExplicitParty, type PartySpec } from './players/party.js';
 import { buildComposition } from './enemies/factory.js';
 import { getEnemy } from './enemies/catalog.js';
@@ -20,11 +20,11 @@ import { createRegistry } from './registry.js';
 
 export {
   TARGET_WINRATES, PV_MIN, PV_MAX, DEFAULT_MAX_AVG_ROUNDS, SOLVE_MISS_EPSILON,
-} from '@pimpampum/combat-balancer';
+} from '@pimpampum/encounter-balancer';
 export type {
   PoolSpec, SolvedGroup, SolvedEncounter, FieldedGroup,
   SimOptions, SimResult, SolveOptions, ChunkJob, ChunkTotals, ChunkRunner,
-} from '@pimpampum/combat-balancer';
+} from '@pimpampum/encounter-balancer';
 
 let registry: EffectRegistry | null = null;
 

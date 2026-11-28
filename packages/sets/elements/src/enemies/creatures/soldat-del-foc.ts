@@ -1,4 +1,4 @@
-import { ActionType, applyKind } from '@pimpampum/engine';
+import { ActionType, applyKind } from '@pimpampum/rules';
 import { SkillDefinition, action, d } from '../../players/types.js';
 import { BURN_KEY } from '../../players/effects/cremat.js';
 import { EnemyDefinition, ICON } from '../types.js';

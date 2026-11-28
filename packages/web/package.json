@@ -9,12 +9,12 @@
     "test": "vitest run"
   },
   "dependencies": {
-    "@pimpampum/engine": "workspace:*",
+    "@pimpampum/rules": "workspace:*",
     "vue": "^3.4.0",
     "vue-router": "^5.0.2",
     "@pimpampum/ai": "workspace:*",
     "@pimpampum/set-fantasy": "workspace:*",
-    "@pimpampum/combat-balancer": "workspace:*"
+    "@pimpampum/encounter-balancer": "workspace:*"
   },
   "devDependencies": {
     "@vitejs/plugin-vue": "^5.0.0",

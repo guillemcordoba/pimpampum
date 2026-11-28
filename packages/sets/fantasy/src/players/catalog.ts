@@ -1,7 +1,7 @@
-import { ActionDefinition } from '@pimpampum/engine';
+import { ActionDefinition } from '@pimpampum/rules';
 import { SkillDefinition } from './types.js';
 import { ENGINYER_EXPLOSIUS } from './skills/explosives-engineer.js';
-import { ACROBACIA, ARTIFEX, MESTRE_ARMES, MESTRE_DEL_XI } from '@pimpampum/set-common';
+import { ACROBACIA, ARTIFEX, MESTRE_ARMES, MESTRE_DEL_XI } from '@pimpampum/set-shared';
 import { NIGROMANT } from './skills/nigromant.js';
 import { BERSERK } from './skills/berserk.js';
 import { METGE } from './skills/metge.js';

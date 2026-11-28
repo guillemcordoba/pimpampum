@@ -2,7 +2,7 @@
  * How far this set's cards may stray above the dice ladder (set-common
  * `offTheLadder`): the ladder test asserts it, the dynamics report shows it.
  */
-import type { LadderRules } from '@pimpampum/set-common';
+import type { LadderRules } from '@pimpampum/set-shared';
 
 export const LADDER_RULES: LadderRules = {
   slack: 1,

@@ -1,4 +1,4 @@
-import { ActionType, Character, DiceRoll, EffectContext, EffectHandler, StatusBehavior, applyKind, random } from '@pimpampum/engine';
+import { ActionType, Character, DiceRoll, EffectContext, EffectHandler, StatusBehavior, applyKind, random } from '@pimpampum/rules';
 import { applyMod, diceParam, durParam, HARM, ModKind, num, str } from './helpers.js';
 
 /**

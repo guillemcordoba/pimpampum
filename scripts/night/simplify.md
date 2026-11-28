@@ -36,15 +36,15 @@ nobody sets); a function too long to hold in your head; a comment that explains
 what a badly named thing IS (rename it and delete the comment: the owner's
 rule). Keep comments that say WHY.
 
-Read `CLAUDE.md` first. Its non-negotiables bind you: the layering, the engine
+Read `CLAUDE.md` first. Its non-negotiables bind you: the layering, the rules
 never naming content, co-location, one registry per set. Measurement code
-obeys `packages/tools/README.md`.
+obeys the measurement rules in `CLAUDE.md`.
 
 ## What you must not touch
 
 Card text, dice and numbers; rules; the AI's or the balancer's behaviour (the
-fingerprint will catch it anyway); the pinned calibration copies
-(`**/bench/calibration-kits/`); `GOALS.md`; anything outside this worktree.
+fingerprint will catch it anyway);
+`GOALS.md`; anything outside this worktree.
 Never push, merge or open a pull request: the script does that.
 
 ## Size

@@ -10,11 +10,11 @@ Read the relevant section before touching the subsystem it describes.
 ## Package layout, file by file
 
 ```
-packages/                         # each layer only looks DOWN (tools/test/conventions.test.ts)
-├── engine/                       # @pimpampum/engine — the RULES. No AI, no content
+packages/                         # each layer only looks DOWN (declare only layers below; pnpm refuses the rest)
+├── rules/                        # @pimpampum/rules — how a fight resolves. No AI, no content
 │   ├── src/
 │   │   ├── index.ts              # Public API
-│   │   ├── dice.ts               # DiceRoll, diceDistribution/expectedExcess (the engine's exact totals, floors included)
+│   │   ├── dice.ts               # DiceRoll, diceDistribution/expectedExcess (exact totals, floors included)
 │   │   ├── rng.ts                # random(), seededRng, withSeed — the only randomness
 │   │   ├── types.ts              # ActionType, ActionDefinition, EquipmentDefinition, TargetRequirement
 │   │   ├── resolution.ts         # resolveAttack (margin), resolveDamage, checkSkillUp
@@ -26,72 +26,69 @@ packages/                         # each layer only looks DOWN (tools/test/conve
 │   │   ├── snapshot.ts           # a state as plain data and back (CombatEngine.snapshot / restore)
 │   │   ├── policy.ts             # the policy SEAM: AIView, legality (availableActionIndices), firstLegalChooser
 │   │   ├── display.ts            # ACTION_TYPE_*, STAT_ICONS, RULES_SUMMARY
-│   │   └── testing.ts            # @pimpampum/engine/testing — content-free fixtures for every package's tests
+│   │   └── testing.ts            # @pimpampum/rules/testing — content-free fixtures for every package's tests
 │   └── test/                     # resolution oracles, properties (fast-check), metamorphic relations, seams, flow
-├── ai/                           # @pimpampum/ai — the policy. An INSTRUMENT
+├── ai/                           # @pimpampum/ai — the search that plays a side
 │   ├── src/                      # aiPolicy(), policy.ts (depth 0), lookahead.ts (depth ≥1, positionScore)
-│   │   └── parallel/             # @pimpampum/ai/parallel (Node only): a solve's cells on worker threads
 │   └── test/                     # legality, purity, no side effects, known-answer positions, evaluator symmetry
-├── combat-balancer/              # @pimpampum/combat-balancer — solves PV for a target winrate
+├── encounter-balancer/           # @pimpampum/encounter-balancer — picks creature PV for a target win rate
 │   ├── src/index.ts              # simulateEncounter/solveEncounter over EncounterContent<P>
 │   └── test/                     # the solver's contract (fast) + calibration on held-out dice (slow)
-├── bench/                        # @pimpampum/bench — set-agnostic MEASUREMENT
+├── simulator/                    # @pimpampum/simulator — plays thousands of fights, in parallel, cached
 │   ├── src/
-│   │   ├── gameset.ts            # the GameSet contract + useSet/theSet (throws when unset)
-│   │   ├── positions.ts          # reference party, calibration party, solved shapes, neutral baselines, usable cells
-│   │   ├── cells.ts              # runOneCell/runMatrix, the policy arms, the legality instrument
-│   │   ├── regret.ts             # per-decision card value (valuePosition, measureKit, scoreCards)
-│   │   ├── policies.ts           # alternative policies + headToHead duels
-│   │   ├── report.ts             # pct/deltaPP/share/exact + the sampling maths
-│   │   ├── cache.ts              # content-fingerprinted cache (+ in-process memo); an entry is claimed before it is computed
+│   │   ├── gameset.ts            # the GameSet contract + useSet/theSet/theRegistry; party types (browser-safe)
+│   │   ├── players.ts            # the POOL: complete strategies (type, card, target), each one's tier and card types computed from what it reads
+│   │   ├── recipes.ts            # kit recipes: control kits as data, rebuilt in a child process
+│   │   ├── bouts.ts              # fight(): bouts in child processes on the lanes, cached per chunk
+│   │   ├── fightlog.ts           # one fight played and logged: who won, rounds, per card plays and kills with no answer
+│   │   ├── cache.ts              # fingerprinted cache (the set's print + the source of rules, ai, simulator)
 │   │   ├── lanes.ts              # the machine's ONE lane budget (lock files in $XDG_RUNTIME_DIR), inLanes
-│   │   ├── parallel.ts           # cache warming in child processes (caller-supplied worker), on those lanes
-│   │   ├── isolate.ts            # isolated(): run a long measurement in a child process
-│   │   ├── combatlog.ts          # reading attacks out of the combat log
-│   │   └── testing.ts            # @pimpampum/bench/testing — SYNTHETIC, a small second set
-│   └── test/                     # report maths vs closed forms, cache fingerprints, parser vs engine, pipeline A/A
-├── playtest/                     # @pimpampum/playtest — the REQUIREMENTS
+│   │   ├── isolate.ts            # isolated(): run a long job in a child process
+│   │   ├── games.ts              # flag(), fights() (every script's sample size), SMOKE
+│   │   ├── report.ts             # pct/stderr/share
+│   │   └── testing.ts            # @pimpampum/simulator/testing — SYNTHETIC, a small set of plain dice
+│   └── test/                     # a strategy's tier from its rule
+├── balance/                      # @pimpampum/balance — is the game balanced
 │   ├── src/
-│   │   ├── requirements.ts       # REQUIREMENTS: every requirement a set is held to (the dynamics report's rows), its rule and where else it is checked
-│   │   ├── rules.ts              # every verdict as a pure function + its bar
-│   │   ├── gate.ts               # the kit gate: fights end, no kit dominates, the triangle, dumb play loses, the AI's model, card use
-│   │   ├── analyze.ts            # the kit analyzer (verdicts carry structured data, not just prose)
-│   │   ├── control-kits.ts       # kits whose verdict is known by construction
-│   │   ├── isolated.ts           # analyzeIsolated()
-│   │   └── vitest.ts             # @pimpampum/playtest/vitest — kitSuite(), the known-findings ratchet
-│   └── test/                     # rule controls (fast), pipeline controls on SYNTHETIC (slow, one file each)
-├── sets/common/                  # @pimpampum/set-common — content SHARED by several sets (depends on engine only)
+│   │   ├── rating.ts             # the plain sum (Bradley-Terry with summed sides): the baseline, with error bars
+│   │   ├── net.ts                # the rating: a network rates a whole side and what it counters (TensorFlow.js, WebAssembly)
+│   │   ├── measurement.ts        # measure(): the pool, the kits, the cards at one level; rateKit(): one changed kit, fast
+│   │   └── lights.ts             # the six lights of intentions.md, their bars, the report
+│   └── test/                     # the rating on drawn data (fast); control games for every light (slow)
+├── sets/shared/                  # @pimpampum/set-shared — content SHARED by several sets (depends on rules only)
 │   ├── src/
 │   │   ├── index.ts              # browser-safe root: everything below, plus COMMON_SKILLS
 │   │   ├── types.ts              # SkillDefinition, action(), d(), ICON_PREFIX (each set's players/types.ts re-exports them)
 │   │   ├── effects/              # helpers.ts (re-exported likewise) + COMMON_EFFECTS: weapon_damage, counter, empower, fatigue_cost
-│   │   ├── equipment.ts          # WEAPONS (bastó, espasa lleugera, destral, gran destral), needsWeapon, weaponFor — each set lists them in ALL_EQUIPMENT
-│   │   ├── skills/               # shared kits a set fields by listing them in its catalogue: esgrima.ts (id mestre-armes), acrobacia.ts, artifex.ts
-│   │   └── bench/                # @pimpampum/set-common/bench — where this source is, for a set's fingerprints and drift check (Node-only)
-│   └── test/
+│   │   ├── equipment.ts          # WEAPONS (bastó, espasa lleugera, destral, gran destral), needsWeapon, weaponFor
+│   │   ├── ladder.ts             # the dice ladder (a knob)
+│   │   └── skills/               # shared kits a set fields by listing them in its catalogue: esgrima.ts (id mestre-armes), acrobacia.ts, artifex.ts, mestre-del-xi.ts
+│   └── test/                     # the shared kits; every set's statuses price themselves (status-pricing)
 ├── sets/fantasy/                 # @pimpampum/set-fantasy — THE CONTENT
 │   ├── src/
 │   │   ├── index.ts              # browser-safe root: players + enemies + encounters + createRegistry
 │   │   ├── registry.ts           # createRegistry(): EVERY handler, player and enemy
-│   │   ├── encounters.ts         # the balancer bound to this set (solveEncounter(pool, party, target)…)
+│   │   ├── encounters.ts         # the encounter balancer bound to this set (solveEncounter(pool, party, target)…)
 │   │   ├── players/              # skills/ (one file per kit), effects/ (generic only), equipment, potions, party, build
 │   │   ├── enemies/              # creatures/ (one file per creature), catalog, factory
-│   │   └── bench/                # @pimpampum/set-fantasy/bench — the FANTASY GameSet + calibration data (Node-only)
-│   └── test/                     # cards (exact), calibration data, kits/<kit>.slow (per-kit requirements), triangle (set-level requirement 4), balancer
-├── tools/                        # @pimpampum/tools — the harnesses (see its README)
-│   ├── src/                      # the standing harnesses (packages/tools/README.md)
-│   └── test/                     # conventions (repo-wide source rules + layering), harness smoke test
+│   │   └── simulation/           # @pimpampum/set-fantasy/simulation — the FANTASY GameSet (Node-only)
+│   ├── scripts/                  # balance-report, rate-kit, play (hand-play)
+│   └── test/                     # cards (exact), balance (the six lights, with known.ts), the encounter balancer, armour
+├── sets/elements/                # @pimpampum/set-elements — as fantasy
 └── web/                          # @pimpampum/web — Vue 3 SPA
     └── src/
         ├── composables/          # useGame.ts, party.ts, combatTracker.ts, pendingEncounter.ts, useActionDisplay.ts
         ├── components/party/     # PartyRoster.vue (compact) + HeroEditor.vue (modal builder)
         ├── components/cards/     # PrintableCard.vue, CharacterSheet.vue, …
         └── views/                # one per route
+
+scripts/fingerprint.mts           # one hash of 300 seeded fights in both sets (`pnpm fingerprint`)
+scripts/night/                    # the night runs
 ```
 
 ---
 
-## Engine seams (the full hook list)
+## The rules' seams (the full hook list)
 
 A status gets ALL its mechanics from a `StatusBehavior` attached to the status
 instance by whoever sets it (`setStatus(key, value, turns, data, BEHAVIOR)` —
@@ -213,7 +210,7 @@ and the target requirement `'fallen_ally'` (the actor's fallen allies only —
 the web's target picker offers just those).
 
 **Efecte negatiu** (rules.md) is a content convention, not a seam
-(`packages/sets/common/src/effects/harm.ts`): every status or modifier an
+(`packages/sets/shared/src/effects/harm.ts`): every status or modifier an
 enemy card leaves carries `harm: 1` in its data (`CombatModifier.data` is an
 inert payload like `StatusEntry.data`), lost actions are `skipTurns`, and a
 status that takes the body out of the fight (the unagi's swallow) carries
@@ -238,7 +235,7 @@ move there (2026-11-02, puzzle (k)). And `fieldValue` prices the
 engine fields statuses don't hold (turns to lose, roll modifiers) beside
 them. `StatusBehavior.harmful` says a kind is bad for its holder; the cleanse
 strips one an enemy applied. A one-of-a-kind behaviour must price itself
-(`tools/test/status-pricing.test.ts`, with today's unpriced ones listed).
+(`sets/shared/test/status-pricing.test.ts`, with today's unpriced ones listed).
 
 **One contest for every blow** (2026-11-01, rulings in `rules.md`) — the
 engine contests a `Blow`: who strikes, the roll, the skill and roll bonus, a
@@ -256,26 +253,16 @@ or more. Attacks add up (rules.md, 2026-11-13): the engine keeps, by covered
 body, each defense's one roll of the round and the attack points those
 defenses have met (`RoundWall`); a blow is contested against the roll less
 what was met (`guardMetOn`, which the AI's aim reads too), and a wall that
-breaks shares the damage (`breachShared`). Four options change how a blow
-meets a defense, all off by the rules, for measuring candidate rules (bench
-`Variant`, playtest `Fix` and `DEFENSE_RULES`): `chipDamage` (part of a held
-blow lands), `guardCoversDefender` (a defense guarding an ally still covers
-its player), `guardSpend` (the share of a blow that uses the defense up; the
-AI's aim reads it beside `guardMetOn`) and `envoltat` (the rule until
-2026-11-13: with n blows on a body its defenses roll afresh n times against
-each and keep the worst). The referee's state key leaves the last two out
-(`ai/audit/referee.ts`, `SKIP`), so its seeds read as they did without
-them. `EngineApi.contestRoll` is every other roll a
+breaks shares the damage (`breachShared`). (The candidate rules measured against it, Envoltat among them, were options here until 2026-11-28 and are gone; git keeps them.) `EngineApi.contestRoll` is every other roll a
 character makes (a filter, a save, a self-hit), with the same terms.
 
 **State as data** (2026-10-31) — `CombatEngine.snapshot(refOf)` turns a state into
 plain, structured-cloneable data and `CombatEngine.restore(snap, registry, deref)`
-rebuilds it (`engine/src/snapshot.ts`): what `clone()` copies, for where objects
+rebuilds it (`rules/src/snapshot.ts`): what `clone()` copies, for where objects
 cannot go (a worker thread). Cards and items travel by value, once each, so
 identity survives; characters by seat. Whatever holds functions (status
 behaviours) the CONTENT names (`refOf`) and finds again (`deref`), so the engine
-still never knows a status — the audit names its behaviours from
-`STATUS_BEHAVIORS` (`ai/src/audit/content.ts`).
+still never knows a status.
 
 **Combat history** — `EngineApi.history` records every RESOLVED action as an
 `ActionEvent` `{round, actor, action, targets}` (targets = the final list after
@@ -325,7 +312,7 @@ mans the ally whose Atac is still to come). They touch the engine only through
 `EngineApi`.
 
 Generic parameterised handlers (`packages/sets/fantasy/src/players/effects`, plus
-`weapon_damage`, `counter`, `empower` and `fatigue_cost` in `packages/sets/common/src/effects`, authoritative
+`weapon_damage`, `counter`, `empower` and `fatigue_cost` in `packages/sets/shared/src/effects`, authoritative
 list in `EFFECT_TYPES`): `weapon_damage`, `piercing`, `bonus_damage`,
 `extra_dice`, `pack`, `crossfire`, `reckless`, `frenzy`, `lifedrain`,
 `debuff_on_hit`, `poison_on_hit`, `stun_on_hit`, `mark_on_hit`,
@@ -365,8 +352,8 @@ enemy's level is a danger dial only as far as its kit ramps.
 
 History: mestratge added `level − the card's unlock level` (until 2026-09-20),
 then every roll added the full level (until 2026-11-01). Both were dropped by
-design decision. `skillLevelBonus` survives only for the pinned calibration
-copies, which import it; it goes when they are re-pinned. **This re-bases every
+design decision.
+**This re-based every
 balance number in the repo**, by more on high-level fights than low ones.
 
 **Defense.** At resolution — after every attack has aimed — the defender picks
@@ -392,7 +379,7 @@ pending attacks' targets, AoE included), every defense covering it — a lone
 guard or each wall member — rolls n times and keeps the worst
 (`contestAttackOnTarget`'s `defenseRolls`). One defense still covers every
 attack. Extra attacks thrown by effects are not aimed attacks and roll
-normally. Picked by the exact referee over seven other rules (NEXT-STEPS §56.4–5).
+normally. Picked by the exact referee (since retired) over seven other rules (the retired NEXT-STEPS.md §56.4–5).
 
 **Every defense card pays off when it blocks** (`intentions.md`: the premium is
 what keeps Protect ahead of Aggro). The rider rides `onDefend`, which fires once
@@ -429,7 +416,7 @@ routes through it. Cards cost none; `rest()` (a 4h+ rest) clears it. Measured
 level ≈ one difficulty tier, one-sided penalties SHORTEN fights, symmetric ones
 double them — so enemies never carry fatigue (see `intentions.md`). The
 balancer prices the party at its fatigue level like any other party input.
-The cards the old budget priced above 1 are listed in `NEXT-STEPS.md` §11 and
+The cards the old budget priced above 1 are listed in the retired NEXT-STEPS.md §11 and
 carry no cost at all until that is decided. Nobody is ever
 action-less: every combatant holds **Cop desesperat** (universal, 1d4 slow
 attack, 1 PV self-damage hit or miss — `sets/fantasy/src/players/desperation.ts`), playable
@@ -603,7 +590,7 @@ that prices encounters has to have.
   worth nothing (GOALS.md B16, 2026-11-02). The team is solved JOINTLY by
   iterated best response, which is the only way a defense can be valued next
   to the focus it protects. ~6× the cost, and it beats
-  depth 0 head-to-head **70/30** (`ai-benchmark.ts`, 2026-08-08; deleted 2026-11-10).
+  depth 0 head-to-head **70/30** (2026-08-08).
   Production is six rollouts per card, two passes, no pruning (`DEFAULT_LOOKAHEAD`).
   **The model of the other side is FICTITIOUS PLAY with a READ**
   (`fictitiousPlay`, 3 iterations, prior 0.25; 2026-11-03): before
@@ -622,23 +609,22 @@ that prices encounters has to have.
   it, 48.5% / 49.2% / 40.3% without). Until fictitious play the opponents played the depth-0 heuristic, which attacked ~80% of
   the time where the real AI defended half of it: the search planned against
   an enemy that never guards, defended, and never played the cards that pay
-  off against a guard — the whole game measured turtled. The kit gate checks
-  that the model predicts the real play (`modelCheck`, 10 points a card type)
-  and puzzle (l) guards the case. The opponents' first answer is solved
+  off against a guard — the whole game measured turtled. Puzzle (l)
+  guards the case. The opponents' first answer is solved
   against the old model of us: the depth-0 odds, with a card that trails its
   best by about a side's health cut (`opponentSearch`: a foe does not walk
-  into a lethal blow it could hide from; NEXT-STEPS §52.5). One
+  into a lethal blow it could hide from; the retired NEXT-STEPS.md §52.5). One
   `DecisionMemo` per decision keeps every rollout value by plan and sample and
   every seat's odds, so nothing is computed twice (§52.4).
   Candidates are compared on PAIRED rollouts, and each rollout gives every seat
   its own random stream (`CombatEngine.seatStreamSeed`): on the one shared
   stream, a card that rolls a different number of dice shifts every later roll
-  of the round, and the pairing silently stops pairing (NEXT-STEPS §29).
+  of the round, and the pairing silently stops pairing (the retired NEXT-STEPS.md §29).
 - **Depth ≥2** — measured at ~500× depth 1. Offline study only.
 
 `LookaheadOptions.restrictTo` limits the AI to a subset of card types. It is
-how the strategy triangle's corners are built (bench `leaning`): each side
-thinks equally hard, and on half its rounds commits to one action type.
+how the pool's search players held to some card types are built (`simulator` players.ts).
+
 
 **The balancer prices at depth 1** (`BALANCER_DEPTH` in `simulate.ts`), and the
 web app's enemies run at depth 1 too, so a fight plays out at the strength it
@@ -670,344 +656,127 @@ encounter in the game; the strategies were a thumb on the scale pushing
 characters toward a card TYPE regardless of position. A creature now differs
 from another because its CARDS differ.
 
-### The AI audit (`@pimpampum/ai/audit`, 2026-10-14)
+## The simulator (`@pimpampum/simulator`, 2026-11-28)
 
-The AI judged against an OBJECTIVE referee — in a position, the best play is
-whichever branch, played out, ends best — on small fights dealt from
-IMAGINARY cards, so it imports no content set and no set's balance can colour
-it. It lives in the `ai` package (it depends only on the engine) as a subpath
-export; the long harness is `tools/src/ai-audit.ts`. Measured numbers: NEXT-STEPS §51.
+It plays fights, thousands at a time, and remembers them. It knows no set:
+a set implements `GameSet` (how to build its heroes, which kits it has and
+what each unlocks, its print) and is installed with `useSet`.
 
-| file | what it is |
-|---|---|
-| `zero-sum.ts` | Nash equilibrium of a zero-sum matrix game: tableau simplex (Bland's rule) after merging duplicate rows/columns; regret matching+ as the fallback and the tests' second opinion |
-| `catalogue.ts` | 19 parameterised archetypes, engine generics plus inline `audit:` handlers and their `StatusBehavior`s: attack, jab (fast interrupt), sweep, armour-piercing/undefendable, guard, block, heal, revive, cleanse, setup (slow focus, next attack +N), bomb (lands next round), doom (delayed-death mark), device (ticks every round end for N rounds), stun, lock, weaken, advance an ally (`advancePendingAction`), taunt, hide (dodge every later blow this round) — and the universal fallback. Each says its payoff `horizon` |
-| `profile.ts` | the generator's distributions — fast shares, dice ladders, type mix, hand sizes, levels, PV, armour, shapes, fight length, fatigue costs, priced statuses — MEASURED from both sets by `tools/src/ai-audit-calibrate.ts` (deleted 2026-11-10, in git history until the redesigned kits land) and frozen with a date |
-| `position.ts` | a position as plain JSON (archetype ids + params), `buildEngine`, and the seeded generator (`pace` rescales PV so the fight lasts about its rounds left) |
-| `referee.ts` | the solver of the fight. Given a `CellPool` (`new Referee(opts, pool)`), `solve` has the root's cells computed on worker threads, blocking until each batch is done — the same numbers, since a cell is a pure function of the round and its seeds and the double oracle (written once, as steps that announce each batch) reads them in the same order. So an equilibrium player on a pool is still a plain, synchronous `Policy` |
-| `content.ts` | `AUDIT_CONTENT`: the registry and the names of the audit's status behaviours, for `CombatEngine.snapshot`/`restore` on another thread |
-| `check.ts` | the AI's picks vs the referee's verdict |
-| `controls.ts` | hand-made positions whose equilibrium is arithmetic, in long/short twins |
+**The pool of players** (`players.ts`). A player is a COMPLETE policy: which
+card type, which card of that type, which target. Nobody borrows the search
+unless it is the search (the owner, 2026-11-28: "the ai search is shared??
+shouldnt be"). Each player's TIER is computed from what its rule reads, never
+declared and never read off results, which depend on the rules being judged:
 
-**The referee** (exact for decisions since 2026-10-16). Every round is a
-simultaneous-move zero-sum game over every combination of CARDS, whose cell is
-the resolution solved as a tree: each in-round decision (whom an attack hits,
-whom a guard covers — the rules take them at resolution, knowing what has
-resolved) is a max for side A or a min for side B over every legal answer, then
-the next round's value; the fight is a stack of them, solved by recursion to its
-real end (a side down, or the position's round cap) — no leaf is ever scored by
-a heuristic. The payoff is PV on side A minus PV on side B, `bench/regret.ts`'s
-currency. That currency cannot see the turns a fallen body no longer takes after
-the cut, and the AI's leaf can (bodies, health fractions): about a sixth of the
-multi-body mismatches were this difference (NEXT-STEPS §52.6).
+| tier | reads | examples |
+|---|---|---|
+| 0 | nothing | a fixed type per seat, a script by round, fixed odds |
+| 1 | its own side | defend when under 35% PV; guard the weakest ally |
+| 2 | the table | hit the enemy with least PV; attack when an enemy is low |
+| 3 | the opponent's plays | answer last round's plan with its counter; guard whoever is aimed at |
+| 4 | everything, and simulates ahead | the search (whole, twice the budget, one step, held to some card types) |
 
-Nothing about a decision is approximated: every card of every seat, every target
-of every in-round decision, every round. The decisions are found by REPLAY — the
-engine asks its `targetChooser` synchronously, so the round is re-run from its
-start with a script of answers, and the first unscripted question stops it and
-names its pool. The one thing SAMPLED is chance (dice, tie order), which cannot
-be enumerated: `samples[d]` draws per card combination at depth `d` (16, 4,
-then 1; common random numbers across a node's combinations), and each in-round
-decision is taken on the MEAN of `decisionSamples[d]` fresh draws of the chance
-after it (8, then 4) — a seat choosing on one draw would be choosing on dice it
-has not seen. Both converge to the true value as they grow. A position whose
-solve does not fit `budget` is UNSOLVED, never approximated; one the referee
-cannot represent (reveal options, a seat that chooses after the reveal, chance
-at the start of a round) throws `Unsupported`. Until 2026-10-16 the referee also
-capped targets at three, committed them with the card, and solved big sides by
-double oracle; NEXT-STEPS §54 measured what that cost.
+The card types a player may play are read off its rule the same way, so "the
+whole hand beats attacks alone" is a comparison between players, too.
 
-**The check.** The AI picks team 0's cards (`bestResponse` at
-`DEFAULT_LOOKAHEAD`, four seeds) on the same engine the referee scores (the
-round cap is not a result to the AI since 2026-11-01, so the audit's cut needs
-no extra round). Only cards are judged (the referee takes the in-round decisions itself). A pick is a MISMATCH when its equilibrium probability
-is under 2%, it loses more than ε = 1 PV and 2 standard errors against the
-equilibrium opponent, and two re-solves under independent referee seeds agree.
-`CheckOptions.rival` asks a second AI setting the same position and judges it
-on the SAME solves — the cheap, paired way to A/B an AI change against the
-referee (NEXT-STEPS §52).
+**Bouts** (`bouts.ts`). A bout is two corners; a corner is its heroes (a kit
+at a level each, cards taken out of or put into the hand) and a player. They
+run in child processes on the machine's lanes, in chunks; each chunk is cached
+on the set's print, the recipes and the bouts themselves, and a cached chunk
+costs no child. A control rule (`reveal`: one corner's cards are shown before
+the other chooses) exists for the control games.
 
-**The AI's own aiming** (`CheckOptions.aims`, `--aims`; 2026-10-16). The
-referee walks sampled paths through the root round with side A on the AI's
-cards and side B on each equilibrium column; at every decision side A's card
-makes as it resolves, the production target chooser (`searchTargets`, on an
-engine with one more round, as for cards) is asked at the very moment the
-game would ask it, every answer is valued on 32 continuations, and the path
-goes on with the AI's answer (side B and every other decision: the referee's
-best). An aim is a MISMATCH when it loses more than ε and 3 standard errors.
+**The fight log** (`fightlog.ts`). Per fight: who won, rounds, whether it hit
+the cap, and per card how often it was played and how often it felled a fresh
+hero that had no answer (fast; through its own guard; or with no roll a guard
+could contest; a knockout a slow Focus set up had an answer).
 
-**Fixtures.** Confirmed mismatches are appended to
-`ai/test/audit-fixtures.json` with the referee's verdict on every card
-combination; the fast tier replays only the AI against it (no re-solve), and
-an open fixture is `todo` until the AI is fixed — then flip it and it guards.
-After any change to the referee, `ai-audit.ts --rejudge` re-checks every
-recorded fixture and keeps only those the new referee still confirms.
+**Kit recipes** (`recipes.ts`). Control kits as data, in a small vocabulary
+(plain dice; aim, boost, bane, duo, riposte, blast, lure, nothing), so a child
+process can rebuild them.
 
----
+## The balance measurement (`@pimpampum/balance`, 2026-11-28)
 
-## The measurement layer (`@pimpampum/bench`, 2026-09-20; its own package since 2026-09-22)
+What it answers is the six requirements of `intentions.md`, nothing else.
 
-Every measurement produces a number someone makes a content decision on, so
-there is a FOUNDATION that every harness imports rather than re-deriving. Since
-2026-09-23 it is set-agnostic: the content arrives as a `GameSet`, the
-calibration DATA lives with the set (`sets/fantasy/src/bench/`), and what is
-done with it lives in bench's `positions.ts`. Full rules in
-`packages/tools/README.md`; the load-bearing ones (file names as they were when
-each was written — `bench/reference.ts` and `bench/shapes.ts` are now the
-fantasy set's `reference.ts`/`shapes.ts` plus bench's `positions.ts`):
+**One level, three bodies of fights** (`measure()`), four heroes a side, all
+at that level:
 
-- **`bench/reference.ts` — one reference party, named and asserted.** Four kits
-  by id, built at FULL KIT, and a `REFERENCE_SIGMA` that THROWS AT IMPORT if the
-  catalogue moves. "Full kit" rather than a fixed level because a level is an
-  ordinal here: the old flat `5` had already stopped meaning "fully learnt" for
-  nigromant and berserk (6 cards each), so the party was a card short of what
-  every comment claimed. Σ therefore MOVES when a kit gains a card — the guard
-  is what makes that loud rather than silent. It was `MAINS.slice(0, 4)` copy-pasted into seven files:
-  positional, so adding or reordering a kit in `catalog.ts` silently re-based
-  every number in the package, and the level sum was emergent rather than chosen
-  (Σ20 only because those four kits happen to have ≥5 cards each — earthbender
-  has 4, which is where the docs’ long-standing "Σ19" came from).
-- **`bench/arena.ts` — seeded team generation.** The shared registry
-  (`theRegistry()`), `randomTeam`, `runMatch`. (`runMatchup` and the mirror
-  `sweep` served the experiments deleted on 2026-09-20 and went on 2026-09-23.) It drew from bare `Math.random()` before, so `withSeed`
-  did not bind and no mirror sweep shared random numbers with the arm it was
-  compared against.
-- **`bench/cells.ts` — running one cell.** The thinking policy over a cell, the ONE
-  legality-conditioned play-rate instrument (it had three independent
-  implementations), and `runMatrix`, which sweeps the usable cells and subtracts
-  the baseline.
-- **`bench/shapes.ts` — the fight matrix, and what a cell has to be.**
-  `SHAPES` carry no written-down PV: each is SOLVED to `FAIR` (60%) so it
-  re-prices itself when the cards or the AI move. It is solved against a
-  CELL-SHAPED calibration party (a neutral stand-in in seat 1 plus a real
-  `COMPANY` row) and then MEASURED against every row. Previously it was priced
-  against four mains at full kit while the cells were fought by a subject plus
-  two mains and a complementary kit — different parties, so the 60% never
-  transferred, worst at level 1 where it mattered most, and the report printed
-  "fair by construction" regardless. A CAPPED solve is out of band even when its
-  number lands near 60%: its difficulty came from the body count and the PV
-  floor, not from the target — reported, but not disqualifying.
+1. **The pool.** Both corners field the same drawn kits; each is played by a
+   pool player. A wide wave (everyone against everyone, randomly paired) finds
+   the contenders: the best players at each tier and with each hand. The
+   finals set the contenders against each other on fresh fights; the verdicts
+   are read there, the best picked on half the finals and read on the other
+   half. Read: what each tier adds over the one under it; the best win rate a
+   player held to reading nothing can guarantee against one free to read (a
+   small game solved on the finals' table); what defenses and Focus add to
+   attacks; how long fights between the leading players run.
+2. **The kits.** Each corner its own drawn kits and one of the contenders.
+   The rating is fitted on who won. Read: each kit under the best contender
+   for it, against the field under the same player; the best is chosen with a
+   rating fitted on half the fights and read with one fitted on the other.
+3. **The cards.** The search plays both corners; each card is left out of a
+   hand one time in four. Read: what holding each card is worth (the plain
+   sum, uncentred: zero means it adds nothing), and each card's share of what
+   its hand is worth.
 
-  **EVERY SCORE IS A DELTA FROM THE CELL'S NEUTRAL BASELINE.** That removes the
-  cell's own difficulty (so a shape drifting as content is added no longer moves
-  any kit's score) and the SEATING (worth up to 66pp between company rows).
-  Which is why a cell no longer has to be *fair*, only UNSATURATED: demanding
-  ±8pp of 60% excluded three of four shapes and could not be fixed by
-  re-probing, yet nothing was ever compared to 60% — every requirement was
-  already a delta. 4 usable cells became 15. **An empty matrix throws**, because
-  the averages would otherwise report 0% everywhere, which reads exactly
-  like a catastrophic kit rather than a broken harness.
-- **`bench/cache.ts` / `bench/parallel.ts` — why a run is fast.** A full sweep
-  went from eleven minutes to ninety seconds. The cache key is a hash of exactly
-  what a CELL depends on — the cards in it (every behavioural field, and their
-  kit's own source file), the enemies in its shape, the set, and the SOURCE of
-  the rules and the instrument (engine, ai, bench, combat-balancer; the AI was
-  missing from it after the split until 2026-09-23) — so editing one kit
-  invalidates the rows that seat it and nothing else. The parallel layer only ever WARMS that cache: children take no
-  part in a measurement, the run stays single-threaded, and the output is
-  bit-identical to a serial one (verified by diffing against
-  `BENCH_NO_CACHE=1`). A failed child costs time, never correctness.
-- **`bench/lanes.ts` — one lane budget for the machine, one computation per
-  entry** (2026-11-12). A lane is a lock file in `$XDG_RUNTIME_DIR/pimpampum-lanes`
-  holding the pid of the process that computes on it, so it frees itself when
-  that process dies; every warm batch and every `inLanes` job takes one first,
-  whichever process, worktree or session it runs in (24 slots; 4 while
-  `pnpm idle-watch` says the user is at the desk). Before it, a vitest run of
-  every kit suite and the gate was 17 pools of 24 workers, a load of 419 on 32
-  cores. A lane is for a leaf: a job that waits on other lanes must not hold
-  one. `cached()` claims an entry the same way (`pimpampum-claims`) before
-  computing it; a process that misses a claimed entry sleeps until the file is
-  there, and a warm worker gives its lane back while it sleeps. Pools take
-  turns: a process that has just released a lane waits out one look (500 ms)
-  before taking another. Without `$XDG_RUNTIME_DIR` the files fall back to the
-  temp directory, which a nix shell makes its own: the budget is then that
-  shell's, not the machine's.
-- **`bench/report.ts` — no percentage is formatted by hand.** `pct(rate, n)`,
-  `deltaPP(...)`, `share(n, total)`, and `exact(rate)` for a number that is
-  KNOWN rather than sampled. Plus `gamesFor(pp)` (what a threshold costs) and
-  `significant(...)`.
+And over all three: each card's kills with no answer.
 
-**`tests/bench.test.ts` enforces four of these by scanning the source**, because
-every defect they prevent was silent — the harnesses kept printing numbers, the
-numbers were simply about something else. One reference party (never
-`.slice(0, 4)`); no bare `Math.random()`; every `new CombatEngine` states its
-`aiDepth` or supplies an `actionChooser`; every percentage goes through
-`bench/report.ts`. A file may opt out with `// bench-exempt(<rule>): <reason>`,
-and the reason’s length is asserted so the hatch cannot become a silent disable.
+**The rating** (`net.ts`). A side is fed as counts (one slot a kit, a player,
+a card). Its rating is the plain sum of its members' numbers plus a hidden
+layer on the counts (parts that work together); four more outputs give it a
+position, and a quarter turn between two positions says what counters what
+(swapping sides flips it; a side against itself gets nothing). Lin et al.,
+the neural rating and counter tables, with the positions left unsnapped. The
+hidden layer's shrinkage is picked on a tenth of the fights held back. On
+TensorFlow.js with the WebAssembly backend: no native build. Sides go in as
+counts and one matrix product, because a lookup by index was forty times
+slower to train through and has no gradient in the WebAssembly backend.
 
-**The statistical rule every threshold follows.** A verdict is a sample, so a
-fixed constant alone is not a threshold: every requirement fails only when its
-whole 2σ interval is past the bar. The level check that used to compare steps
-to a flat 3pp read a genuinely flat level as a regression one time in four,
-which is most of what the first report card’s wall of ❌ was. And no
-requirement picks the best of several noisy arms any more, so none carries a
-winner’s-curse correction (the screens that needed one were removed with their
-requirements on 2026-10-03, NEXT-STEPS §27.3).
+Chosen on 2026-11-28 by predicting 4v4 fights it had not seen (60,000 fights
+a level, each side four drawn kits and one of 68 players; gain over the
+plain sum in thousandths of a nat a fight):
 
-**AI depth is never implicit.** The engine has no default policy at all (an AI
-seat with no chooser throws) and the balancer prices at depth 1, so a harness
-that hands the engine a weaker policy grades strong play with weak play. That
-was live in `main.ts`’s parametric check until 2026-09-20.
+| model | level 3 | level 6 | level 10 |
+|---|---|---|---|
+| this network | +72 ±7 | +52 ±6 | +56 ±5 |
+| the same, positions snapped to 27 categories | +61 | +46 | +49 |
+| plain sum + kit-under-player + mElo | +57 | +43 | +45 |
+| mElo, 8 dimensions | +38 | +38 | +37 |
+| online Elo | −5 | −6 | −9 |
+| Elo-RCC online | −16 to −26 | −15 | −4 |
 
-## The harnesses (`packages/tools/src/`)
+On control games the plain sum wins on a ladder, mElo and this network on a
+cycle between kits, only the networks where two kits are strong together.
+These are `balance/test/rating.test.ts` (on drawn data) and the network must
+never predict worse than the plain sum.
 
-What is left, and the question each answers: `packages/tools/README.md`. This
-section keeps the findings of the harnesses too, the deleted ones included.
+**Rapid iteration** (`rateKit()`): fresh fights with the changed kit in
+them, and only its own numbers in the last full rating re-fitted (a rating is
+saved by each set's `balance-report`). On 2026-11-28, from about a thousand
+fights it already predicted better than mElo fitted on everything; it never
+fully catches a full retrain.
 
-- `main.ts` — mirror-match balance (equal-budget random teams should win ~50/50,
-  draws included), per-skill and per-action win correlation, action-type play
-  mix, combat length, and a parametric balancer check.
-- `play.ts` — the MANUAL play harness: a seeded RNG plus a per-round script, so
-  you can play a fight by hand (cards chosen blind, targets after the reveal)
-  and read what actually happens. This is how the 6-goblin diagnosis was done.
-- `experiment-level.ts` (deleted 2026-09-23, finding kept here) — swept enemy
-  LEVEL against solved PV at a fixed target winrate, reporting the fight length
-  each choice buys. It established that level is a real length lever (6 goblins at 65%: 20.5 rounds at level 1, 9.1 at
-  level 4) but that the long fights come from compositions that cannot threaten
-  the party at all (4 wolves need 91 PV each, 22 rounds, because a level-2 wolf
-  attacks with 1d2).
-- `ai-benchmark.ts` (deleted 2026-11-10: the kit gate's dumb-play duels
-  ask its question every run) — the POLICY BENCHMARK: how strong is the AI we measure the
-  game with? Runs every policy (the engine's heuristic at depth 0, the same AI
-  at depth 1 at two budgets, `spam`, `uniform`) over one fixed encounter and
-  reports strength, cost per combat, a mirrored head-to-head matrix, the share
-  of decisions spent per action type, and per-card play rate conditioned on
-  legality. **Its 2026-08-08 run is what killed the lean policy** (no better
-  than a random legal card — NEXT-STEPS §9); the staleness section now asserts
-  there is nothing left to go stale, since the one AI carries no per-card table.
-- `kit-analyzer.ts` — the KIT REGRESSION HARNESS (NEXT-STEPS §7): library +
-  CLI, one code path, two modes (`--player <skill>` / `--enemy <id>`; no flag
-  sweeps every main kit; `--triangle` adds the set's requirement 4). Per kit
-  it judges the three kit requirements from two measurements: the FULL-KIT RUN
-  (requirement 1, fight length — median/p90/stalls; requirement 2, the power
-  band against the neutral stand-in) and the **per-decision counterfactual**
-  card value (requirement 3: choosing matters).
-  Its scenarios are the SOLVED shapes of the set's calibration, so they re-price
-  themselves rather than needing hand-calibration — and an out-of-band shape is
-  dropped from the headline and reported loudly instead of averaged over.
-  **The dead-card verdict is a PER-DECISION COUNTERFACTUAL** (see
-  `bench/regret.ts` below), not a play rate and no longer an ablation. The kit is
-  judged on the mean PV a RANDOM legal pick loses against the best one —
-  cross-fitted, so cards worth the same cost nothing however noisy their
-  rollouts — and a card fails when it is NEVER the right play: even in the
-  moments it looks best, the runner-up is clearly better on fresh rollouts
-  (its cross-fitted lead when best, averaged per observation). A card's share
-  of decisions as the best play is printed but not judged: it cannot tell a
-  useless card from a harmless one in a fight the choice barely moves
-  (NEXT-STEPS §27.3). Asking instead "did the
-  AI choose it" made the evaluator the judge of the content it exists to serve;
-  the same eleven cards read dead, then alive, then dead again across three
-  sessions in which no die changed. The leave-one-out ablation that replaced it
-  was honest but underpowered by construction (NEXT-STEPS §17.5) and has been
-  deleted.
-- `bench/regret.ts` (its CLI `card-value.ts` deleted 2026-11-10: the kit
-  analyzer prints the same numbers) — **what a card is worth, measured at
-  the decision rather than at the fight**. At a position where C is legal, the
-  engine is CLONED once per legal card, that card is forced, the fight is played
-  out and the end state scored. The branches share the *identical position*
-  (leave-one-out's two arms are independent games by round 2), every decision
-  yields an observation instead of every fight, and the subject's seat no longer
-  dilutes the signal 4×. Outcome is **my PV minus theirs** — one currency by the
-  rules, since damage IS the margin applied to PV, so nothing is weighted — and
-  every run prints Spearman ρ against the same value computed on win
-  probability (0.70–1.00 measured) because it is a surrogate, not the thing.
-  Resolves **29 of 29 cards at 2σ** where the ablation resolved 7, at a fraction
-  of the cost. Two statistics, and only the second can say "dead": `value` is a
-  RANKING whose values sum to ~zero across a hand by arithmetic (half a hand is
-  always below its own average), while `millor opció` — how often the card was
-  the best play — is absolute. Each decision also records what a random pick
-  costs against the best one (`choiceCost`; zero when every card ties). Quoted AT A DEPTH: the
-  continuation policy cancels in level but not in ordering (NEXT-STEPS §18.3).
-  The forced round is planned ONCE per sample (2026-11-13, `Opening`): what
-  the other seats play there cannot depend on the forced card (they choose
-  before the reveal, each on its own stream), and the production AI was
-  solving both teams' round again for every candidate card; the later
-  branches read the first one's answer and take the same draws. Not when a
-  seat chooses after the reveal. The numbers are the same to the last bit
-  (`bench/test/regret.test.ts` checks each branch against one that shares
-  nothing).
-- `playtest/src/control-kits.ts` + `playtest/test/controls-*.slow.test.ts` —
-  **control experiments for the requirements themselves**, run on the SYNTHETIC
-  set since 2026-09-23 so a control's verdict follows from its construction and
-  never from the content it judges. Real content can never tell you
-  whether a ❌ fired because the kit is broken or because the REQUIREMENT is:
-  both look equally plausible on the page. So subjects are built whose verdict
-  follows from their CONSTRUCTION — a fight nobody can win and one that ends
-  on round one (requirement 1), kits strictly above, below and equal to the
-  stand-in (2), a kit of identical cards, twin cards whose dice drift apart
-  and a two-card combo (3), and for the triangle (4) styles
-  whose order is known: thinking against random cards, the same duel read
-  backwards, and an A/A duel — run through the real `analyze` and
-  `measureCycle`. Two layers: the decision RULES are controlled as pure
-  functions in `playtest/test/rules.test.ts`, and the whole pipeline here. Its first run
-  found three real faults in the measurement plus one in itself — see NEXT-STEPS
-  §19.5.
-- `probe-shapes.ts` — which body counts make a fair cell. Judges a count exactly
-  the way the analyzer will (solve against one company, measure against all,
-  through the same cell runner), so
-  the tool that CHOOSES the counts cannot disagree with the tool the counts are
-  FOR. Re-run after any content or AI change.
-- `measure-verdict.ts` and `measure-mix.ts` were DELETED (2026-09-20): both asked
-  a question the kit analyzer already answers — "does restricting a strong player
-  to attacks cost anything" was the analyzer's `onlyAttacks` arm (removed with it on
-  2026-10-03), and the action
-  mix / per-card legality table is `ai-benchmark` §1 and §3. Three
-  implementations of one metric is three numbers that can disagree. The
-  party-level verdict is now the analyzer's roll-up; `--shape` on the benchmark
-  is what the mix harness was for.
-- `experiment-defense-vs-attack.ts` (deleted 2026-11-10: the premium now
-  lives in the dice ladder, held by `sets/common/test/ladder.test.ts`, exact)
-  — the DEFENSE PREMIUM check: exact (convolved,
-  not sampled) probability that each defense card holds against every attack card
-  of the same level, plus the minimum dice each defense needs to hit the 80%
-  target in `intentions.md`. It found the premium was only 72% on average with
-  52% of pairs below target (2026-08-08), which drove the defense dice up to
-  3d4 / 3d6 / 4d6 by level. Re-run after touching any contest dice.
-- **Eight more were DELETED on 2026-09-23** — `experiment-seat` (seat fairness
-  is now the engine's own A/A test), `experiment-fatigue-penalty` /
-  `-fatigue-tiers` (numbers in intentions.md), `experiment-level` (above),
-  `experiment-kit-levels` and `experiment-gm-encounters` (NEXT-STEPS §1, §5.1),
-  `solve-cost` (it had been measuring nothing: its depth knob was ignored) and
-  `sanity` (the engine's property tests). Run any harness with
-  `pnpm --filter @pimpampum/tools exec tsx src/<file>.ts`.
-- **Eight one-offs were DELETED on 2026-09-20** — `experiment-berserk`,
-  `-balance-pass`, `-tuning`, `-objects`, `-heal`, `-horde-armour`,
-  `-armour-absorption`, `-pv-curve`. Each had answered its question, and the
-  answer already lives in this file or NEXT-STEPS; the scripts were scaffolding
-  kept past its use. Two of them had been *crashing* on a renamed berserk card
-  for an unknown length of time, unnoticed, because checking them cost
-  thousands of combats. See NEXT-STEPS §14 and the three rules in CLAUDE.md.
-- `tools/test/harnesses.slow.test.ts` — THE SMOKE TEST: runs every script in `src/` at
-  `GAMES=2`. It asserts nothing about the numbers, only that each harness still
-  executes against today's content, so a renamed card, a deleted skill or a
-  moved log format breaks the build the day it happens. The list is discovered
-  from the directory, so a new harness is covered the moment it is added.
-- bench's `games.ts` — the sample-size reader every harness and every slow test
-  uses (`--games`, `GAMES`, then its own default). A hardcoded sample size is what made the two
-  dead harnesses impossible to check cheaply.
-- `bench/combatlog.ts` — ONE combat-log parser. Two harnesses held their own
-  near-identical regexes, and a regex that stops matching prints an empty table
-  rather than an error; `assertParsed` throws when a run played combats and read
-  nothing out of them. (It was not enough: every line with a NEGATIVE bonus —
-  every fatigued attacker — failed to match and was dropped, and the defense
-  total read the roll instead. `bench/test/combatlog.test.ts` now checks the
-  parser against the engine that writes the log, line for line.)
-- The tests now live with the package they test (each `packages/*/test/`):
-  `engine/test/` holds the resolution oracles, fast-check invariants on
-  generated fights, the metamorphic relations (seat A/A, armour/dice/level/
-  fatigue monotone), and every generic StatusBehavior seam with inline
-  behaviours (1d1 dice → exact-PV assertions); `sets/fantasy/test/cards.test.ts`
-  holds the fantasy cards played exactly.
-- `tests/enemy-threat.test.ts` — the balancer guard: every solved encounter is
-  REPLAYED with an independent seed and must land near the winrate it reported,
-  plus determinism, arbitrary body counts and mixed comps.
-- `tests/bench.test.ts` — the ANTI-DRIFT GUARD: the four structural rules above,
-  enforced by scanning the source, plus the sampling maths in `bench/report.ts`.
-- `bench/arena.ts` models INTENDED play: `randomPlayer` picks a main skill first
-  (complementary kits — metge/runes/gel — only ever appear as second
-  skills), guarantees weapon kits a mid weapon (destral), uses `PLAYER_PV` 12
-  and ordinal budgets of ~6-7, and draws through the engine's SEEDED `random()`.
-  `tests/helpers.ts` is now a thin alias for it.
+**The lights** (`lights.ts`). Each reads one property of the measurement and
+names what tripped it; a light is red only when its whole error bar is past
+its bar. The bars are the owner's "go with these for now" (2026-11-28). A kit is judged by its distance from the mean of all kits, not from 50%: each is read under the player that suits it best, so all read a little above even. A
+set's balance test fails on a red line not listed in its `test/known.ts`, and
+on a listed line that no longer trips.
+
+**The control games** (`balance/test/controls-*.slow.test.ts`), each built
+so its answer is known: attacking simply wins (smart-beats-dumb red); no
+choice exists (red); whom to hit is on the table (reading the table pays);
+one corner's cards shown first in a triangle of card types (reading the
+opponent pays, the whole hand pays); kits two rungs apart (balanced red on
+both ends, green in the middle); a card that does nothing (useless); one card
+that is the whole hand (carries); guards only (battles not short); a fast
+blow that fells a fresh hero (an unanswerable kill). A control that needs an
+argument is not a control.
+
+What the elements set showed on its first 4v4 run of this kind (2026-11-28,
+the tier test): reading pays at every level, but only the search pays at
+level 10, where fights last two rounds; Focus adds nothing measurable at
+levels 3 and 6.
 
 ---
 

@@ -1,4 +1,4 @@
-import { ActionDefinition, EffectRegistry } from '@pimpampum/engine';
+import { ActionDefinition, EffectRegistry } from '@pimpampum/rules';
 import { SkillDefinition } from '../players/types.js';
 import { EnemyDefinition } from './types.js';
 import { SOLDAT_DEL_FOC } from './creatures/soldat-del-foc.js';

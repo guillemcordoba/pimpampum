@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed } from 'vue';
-import type { ActionInstance } from '@pimpampum/engine';
-import { ACTION_TYPE_CSS } from '@pimpampum/engine';
+import type { ActionInstance } from '@pimpampum/rules';
+import { ACTION_TYPE_CSS } from '@pimpampum/rules';
 import { actionStats, renderDescription } from '../composables/useActionDisplay';
 
 const base = import.meta.env.BASE_URL;

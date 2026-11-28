@@ -21,22 +21,22 @@
  * Randomness flows through the engine's `random()`, so a seeded caller gets a
  * reproducible party (the solver relies on this for common random numbers).
  */
-import { Character, random } from '@pimpampum/engine';
-import { BODY_PV } from '@pimpampum/set-common';
+import { Character, random } from '@pimpampum/rules';
+import { BODY_PV } from '@pimpampum/set-shared';
 import { ALL_SKILLS } from './catalog.js';
 import { buildCharacter } from './build.js';
 import { standardGear } from './equipment/index.js';
 import { SkillDefinition } from './types.js';
 /**
  * The party spec is declared ONCE, by the measurement layer that has to size a
- * sample from it (`@pimpampum/bench/gameset` — a module with no Node imports,
+ * sample from it (`@pimpampum/simulator/gameset` — a module with no Node imports,
  * so this stays browser-safe). It used to be declared here too, field for
  * field, and two copies of a contract drift. Armour is 0-2 and fatigue 0-5 in
  * this set; out-of-range values clamp.
  */
-import { isExplicitParty, type PartySpec } from '@pimpampum/bench/gameset';
+import { isExplicitParty, type PartySpec } from '@pimpampum/simulator/gameset';
 export { isExplicitParty };
-export type { PartySpec, DrawnPartySpec, ExplicitPartySpec } from '@pimpampum/bench/gameset';
+export type { PartySpec, DrawnPartySpec, ExplicitPartySpec } from '@pimpampum/simulator/gameset';
 
 /** A player character's PV: every body's, derived from the dice ladder. */
 export const PLAYER_PV = BODY_PV;

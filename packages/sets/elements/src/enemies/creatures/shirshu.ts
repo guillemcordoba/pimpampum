@@ -1,4 +1,4 @@
-import { ActionType, Character, EffectContext, StatusBehavior, random } from '@pimpampum/engine';
+import { ActionType, Character, EffectContext, StatusBehavior, random } from '@pimpampum/rules';
 import { SkillDefinition, action, d } from '../../players/types.js';
 import { EnemyDefinition, ICON } from '../types.js';
 

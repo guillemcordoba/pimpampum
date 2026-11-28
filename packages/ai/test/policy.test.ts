@@ -16,8 +16,8 @@ import fc from 'fast-check';
 import {
   ActionType, availableActionIndices, type ActionDefinition, type Character, CombatEngine, DiceRoll,
   EffectRegistry, type StatusBehavior, withSeed,
-} from '@pimpampum/engine';
-import { armour, attackCard, defenseCard, fighter, focusCard } from '@pimpampum/engine/testing';
+} from '@pimpampum/rules';
+import { armour, attackCard, defenseCard, fighter, focusCard } from '@pimpampum/rules/testing';
 import { aiPolicy, bestResponse, DEFAULT_LOOKAHEAD, pickResolveTargets, positionScore } from '../src/index.js';
 
 const at = (team: number, idx: number) => ({ team, idx });

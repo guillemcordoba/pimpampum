@@ -6,10 +6,10 @@
  * say (an action's description wins over its handler — CLAUDE.md).
  */
 import { describe, it, expect } from 'vitest';
-import { type ActionDefinition, ActionType, CombatEngine, DiceRoll, firstLegalChooser } from '@pimpampum/engine';
+import { type ActionDefinition, ActionType, CombatEngine, DiceRoll, firstLegalChooser } from '@pimpampum/rules';
 import {
   attackCard, defenseCard, fighter, focusCard, playRound, punchingBag, type Selection,
-} from '@pimpampum/engine/testing';
+} from '@pimpampum/rules/testing';
 import { buildCharacter, createRegistry } from '../src/index.js';
 
 const registry = createRegistry();

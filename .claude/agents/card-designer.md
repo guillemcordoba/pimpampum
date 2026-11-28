@@ -22,7 +22,7 @@ hard rules, learned the hard way.
 ## Ground yourself first
 
 1. **The set's own design doc** — `packages/sets/<set>/DESIGN.md` if it
-   exists (and `packages/sets/common/DESIGN.md` for a skill shared by several
+   exists (and `packages/sets/shared/DESIGN.md` for a skill shared by several
    sets): the world, the sources, the pillars, the decisions, each landed
    kit's identity, the kit that is the quality bar. It overrides your
    defaults.
@@ -41,7 +41,7 @@ hard rules, learned the hard way.
 ## The process
 
 This is the process that produced the first kit the user called awesome on
-sight (Acrobàcia v5, 2026-10-14, in `packages/sets/common/DESIGN.md`), after
+sight (Acrobàcia v5, 2026-10-14, in `packages/sets/shared/DESIGN.md`), after
 rounds of clever mechanics had produced cards the user could not picture.
 
 1. **Find the kit's spine as a picture**, not a mechanic: "the acrobat floors

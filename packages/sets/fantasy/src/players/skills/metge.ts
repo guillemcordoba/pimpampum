@@ -1,4 +1,4 @@
-import { ActionType, EffectHandler, StatusBehavior } from '@pimpampum/engine';
+import { ActionType, EffectHandler, StatusBehavior } from '@pimpampum/rules';
 import { SkillDefinition, action, d, ICON_PREFIX } from '../types.js';
 import { num } from '../effects/helpers.js';
 

@@ -1,5 +1,5 @@
-import { Character, ActionDefinition, EquipmentDefinition, EquipmentSlot, createCharacter } from '@pimpampum/engine';
-import type { FieldedGroup } from '@pimpampum/combat-balancer';
+import { Character, ActionDefinition, EquipmentDefinition, EquipmentSlot, createCharacter } from '@pimpampum/rules';
+import type { FieldedGroup } from '@pimpampum/encounter-balancer';
 import { getEquipment } from '../players/equipment/index.js';
 import { COP_DESESPERAT } from '../players/desperation.js';
 import { EnemyDefinition, fullKitLevel } from './types.js';
