@@ -38,6 +38,11 @@ export interface ExtraAttackOptions {
   /** Every defense covering the target rolls again until it has rolled this
    *  many times, and meets this blow with the worst. */
   minDefenseRolls?: number;
+  /** The played card this blow is part of — a blade of it, its second blow,
+   *  its strike thrown at whoever defended. A defense meets the blow as that
+   *  card (rules.md). Without it the blow comes from no card, and no defense
+   *  meets it: a counter, a returned blow, a status's strike. */
+  ofCard?: ActionDefinition;
   label?: string;
 }
 

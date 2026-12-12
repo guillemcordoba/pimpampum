@@ -8,7 +8,7 @@ import {
 } from './effects.js';
 import { StatusBehavior, StatusHookContext, AttackStatusMods, ContestKind, BlowInfo } from './status.js';
 import { resolveAttack, checkSkillUp } from './resolution.js';
-import { SnapshotDecoder, SnapshotEncoder, type ContentDeref, type ContentRefOf, type EngineSnapshot } from './snapshot.js';
+import { SnapshotDecoder, SnapshotEncoder, type Encoded, type ContentDeref, type ContentRefOf, type EngineSnapshot } from './snapshot.js';
 import { AIView, PendingSummary, availableActionIndices, typeBlocked } from './policy.js';
 
 export interface LogEntry {
@@ -158,6 +158,13 @@ export type TargetChooser = (
   req: TargetRequirement, count: number, pool: Character[],
 ) => Character[];
 
+/** Which attack card a defense blocks (rules.md, 2026-12-12): an index into
+ *  `options`, the enemy cards still to resolve that aim at `body`; null
+ *  leaves the defense to block the first card whose blow reaches it. */
+export type BlockChooser = (
+  engine: CombatEngine, defender: Character, def: ActionDefinition, body: Character, options: readonly PendingSummary[],
+) => number | null;
+
 /** Picks a reveal option (an index into `options`) for an AI seat's card;
  *  null leaves it to the card's own hint (`aiRevealOption`). */
 export type OptionChooser = (
@@ -198,6 +205,9 @@ export interface CombatEngineOptions {
   /** How an AI seat picks a card's reveal option. Without one, the card's
    *  own hint picks — which is what a policy with no opinion of its own gets. */
   optionChooser?: OptionChooser;
+  /** Which attack card an AI seat's defense blocks. Without one, a defense
+   *  facing a single card blocks it, and otherwise the first card to reach it. */
+  blockChooser?: BlockChooser;
 }
 
 const NO_STATUSES: { key: string; entry: StatusEntry; behavior: StatusBehavior }[] = [];
@@ -212,6 +222,10 @@ interface Blow {
   attacker: Character;
   /** The card the blow comes from — none for an extra blow. */
   card?: ActionDefinition;
+  /** The attack card a defense meets this blow as: the card's own blows, and
+   *  an extra blow that is part of the card (`ExtraAttackOptions.ofCard`).
+   *  None for a blow from no card, which no defense meets (rules.md). */
+  meetsAs?: ActionDefinition;
   /** The skill it is rolled with: its roll bonuses; who learns. */
   skillId: string;
   rollBonus: number;
@@ -228,12 +242,17 @@ interface Blow {
   minDefenseRolls: number;
 }
 
+/** The one attack card a defense blocks: who plays it, and the card. */
+export interface BlockedCard { attacker: Character; card: ActionDefinition }
+
 /**
- * The defenses covering ONE BODY over a round. Attacks add up against them
- * (rules.md): each defense rolls once (`rolls`, by defense), and every blow
- * that reaches the body uses up as much of them as it threw (`met`).
+ * The defenses covering ONE BODY over a round (rules.md, 2026-12-12): each
+ * rolls once (`rolls`, by defense) and blocks ONE attack card (`blocks`, by
+ * defense) — the one it chose when it resolved, or else the first card whose
+ * blow reaches it. Every blow of that card on this body meets it whole; any
+ * other blow passes it by.
  */
-interface RoundWall { rolls: Map<string, number>; met: number }
+interface RoundWall { rolls: Map<string, number>; blocks: Map<string, BlockedCard> }
 
 /**
  * ONE DEFENSE a blow meets: a guard (its defense card), a standing wall (no
@@ -273,6 +292,7 @@ export class CombatEngine implements EngineApi, AIView {
   actionChooser?: ActionChooser;
   targetChooser?: TargetChooser;
   optionChooser?: OptionChooser;
+  blockChooser?: BlockChooser;
   round = 0;
   logEntries: LogEntry[] = [];
   /** Every PV loss, and how it arrived (`PvLossVia`). */
@@ -371,6 +391,7 @@ export class CombatEngine implements EngineApi, AIView {
     this.aiSharpness = opts.aiSharpness ?? 2;
     this.actionChooser = opts.actionChooser;
     this.targetChooser = opts.targetChooser;
+    this.blockChooser = opts.blockChooser;
     this.optionChooser = opts.optionChooser;
     this.teams = [teamA, teamB];
     teamA.forEach(c => { c.team = 0; });
@@ -429,6 +450,7 @@ export class CombatEngine implements EngineApi, AIView {
     e.actionChooser = this.actionChooser;
     e.targetChooser = this.targetChooser;
     e.optionChooser = this.optionChooser;
+    e.blockChooser = this.blockChooser;
     const history = new Array<ActionEvent>(this.history.length);
     for (let i = 0; i < history.length; i++) {
       const ev = this.history[i];
@@ -465,7 +487,10 @@ export class CombatEngine implements EngineApi, AIView {
     e.tierInterrupted = setAt(this.tierInterrupted);
     e.skippingThisRound = setAt(this.skippingThisRound);
     const walls = new Map<Character, RoundWall>();
-    if (this.walls.size) this.walls.forEach((w, c) => walls.set(at(c), { rolls: new Map(w.rolls), met: w.met }));
+    if (this.walls.size) this.walls.forEach((w, c) => walls.set(at(c), {
+      rolls: new Map(w.rolls),
+      blocks: new Map([...w.blocks].map(([k, b]) => [k, { attacker: at(b.attacker), card: b.card }])),
+    }));
     e.walls = walls;
     e.revealedPlan = this.revealedPlan.length ? this.revealedPlan.map(s => ({ ...s })) : [];
     e.aimingIdx = this.aimingIdx;
@@ -496,7 +521,7 @@ export class CombatEngine implements EngineApi, AIView {
       tierAlive: [...this.tierAlive].map(c => enc.char(c)),
       tierInterrupted: [...this.tierInterrupted].map(c => enc.char(c)),
       skippingThisRound: [...this.skippingThisRound].map(c => enc.char(c)),
-      ...(this.walls.size ? { walls: [...this.walls].map(([c, w]) => [enc.char(c), [...w.rolls], w.met] as [[number, number], [string, number][], number]) } : {}),
+      ...(this.walls.size ? { walls: [...this.walls].map(([c, w]) => [enc.char(c), [...w.rolls], [...w.blocks].map(([k, b]) => [k, enc.char(b.attacker), enc.share(b.card)])] as [[number, number], [string, number][], Encoded]) } : {}),
       revealedPlan: this.revealedPlan.map(s => ({ ...s })),
       aimingIdx: this.aimingIdx, choosingIdx: this.choosingIdx, roundPrepared: this.roundPrepared,
     };
@@ -525,6 +550,7 @@ export class CombatEngine implements EngineApi, AIView {
     e.actionChooser = undefined;
     e.targetChooser = undefined;
     e.optionChooser = undefined;
+    e.blockChooser = undefined;
     fixed.history = dec.value(snap.history) as ActionEvent[];
     e.round = snap.round;
     e.logEntries = [];
@@ -546,7 +572,7 @@ export class CombatEngine implements EngineApi, AIView {
     e.tierAlive = new Set(snap.tierAlive.map(at));
     e.tierInterrupted = new Set(snap.tierInterrupted.map(at));
     e.skippingThisRound = new Set(snap.skippingThisRound.map(at));
-    e.walls = new Map((snap.walls ?? []).map(([c, rolls, met]) => [at(c), { rolls: new Map(rolls), met }]));
+    e.walls = new Map((snap.walls ?? []).map(([c, rolls, blocks]) => [at(c), { rolls: new Map(rolls), blocks: new Map((blocks as [string, [number, number], number][]).map(([k, a, d]) => [k, { attacker: at(a), card: dec.def(d) }])) }]));
     e.revealedPlan = snap.revealedPlan.map(s => ({ ...s }));
     e.aimingIdx = snap.aimingIdx;
     e.choosingIdx = snap.choosingIdx;
@@ -720,7 +746,7 @@ export class CombatEngine implements EngineApi, AIView {
     if (!this.canReach(source, target)) return MISSED;
     const fixed = typeof dice === 'number';
     return this.resolveAttackOnTarget({
-      attacker: source, skillId: opts.skillId ?? '', rollBonus: opts.rollBonus ?? 0,
+      attacker: source, meetsAs: opts.ofCard, skillId: opts.skillId ?? '', rollBonus: opts.rollBonus ?? 0,
       roll: fixed ? Math.max(0, dice) : (roll ?? this.rollDiceFor(source, dice, 'attack')), fixed,
       label: opts.label ?? source.name, info: blow, ignoreArmor: !!opts.ignoreArmor, ignoreDefense: !!opts.ignoreDefense,
       defenseAdds: !!opts.defenseAdds, minDefenseRolls: opts.minDefenseRolls ?? 1,
@@ -864,29 +890,63 @@ export class CombatEngine implements EngineApi, AIView {
 
   private wallOf(covered: Character): RoundWall {
     let wall = this.walls.get(covered);
-    if (!wall) this.walls.set(covered, wall = { rolls: new Map(), met: 0 });
+    if (!wall) this.walls.set(covered, wall = { rolls: new Map(), blocks: new Map() });
     return wall;
+  }
+
+  private defenseKey(d: Defense): string {
+    return `${d.defender.team}:${this.teams[d.defender.team].indexOf(d.defender)}:${d.card?.id ?? d.name}:${d.holder?.key ?? ''}`;
   }
 
   private roundRoll(d: Defense, covered: Character): number {
     const { rolls } = this.wallOf(covered);
-    const key = `${d.defender.team}:${this.teams[d.defender.team].indexOf(d.defender)}:${d.card?.id ?? d.name}:${d.holder?.key ?? ''}`;
+    const key = this.defenseKey(d);
     let roll = rolls.get(key);
     if (roll === undefined) rolls.set(key, roll = this.rollDiceFor(d.defender, d.dice, 'defense'));
     return roll;
   }
 
-  guardMetOn(body: Character): number {
-    return this.walls.get(body)?.met ?? 0;
+  /** The attack card each defense covering `body` blocks this round, by the
+   *  defender and its card (unchosen ones absent). */
+  blockedCardsOn(body: Character): readonly { defender: Character; card?: ActionDefinition; blocks: BlockedCard }[] {
+    const wall = this.walls.get(body);
+    if (!wall?.blocks.size) return [];
+    const out: { defender: Character; card?: ActionDefinition; blocks: BlockedCard }[] = [];
+    for (const g of body.guards) {
+      const b = wall.blocks.get(this.defenseKey(defenseOf(g)));
+      if (b) out.push({ defender: g.defender, card: g.action, blocks: b });
+    }
+    return out;
   }
 
-  /** What the blows already met have used up of the defenses covering `body`: all they threw (attacks add up). */
-  private guardUsedOn(body: Character): number {
-    return this.guardMetOn(body);
+  /** The attack card `defender`'s defense blocks on `body`, chosen among the
+   *  enemy cards still to resolve that aim there (`blockChooser`). With none
+   *  chosen it stays open, and blocks the first card whose blow reaches it. */
+  private chooseBlock(defender: Character, def: ActionDefinition, body: Character): void {
+    const options = this.pendingSummary().filter(p => !p.resolved && !p.cancelled && p.actor.team !== defender.team
+      && p.actor.isAlive() && !!p.targets?.includes(body));
+    if (!options.length) return;
+    const pick = options.length === 1 ? 0 : this.blockChooser?.(this, defender, def, body, options) ?? null;
+    const chosen = pick === null ? undefined : options[pick];
+    if (!chosen) return;
+    this.wallOf(body).blocks.set(this.defenseKey(defenseOf({ defender, action: def })), { attacker: chosen.actor, card: chosen.action });
+    if (!this.silent) this.log('defense', `${defender.name} «${def.name}» bloqueja «${chosen.action.name}» de ${chosen.actor.name}.`, defender.team);
   }
 
-  private meet(body: Character, attackTotal: number): void {
-    this.wallOf(body).met += attackTotal;
+  /** A defense blocks ONE attack card (rules.md, 2026-12-12): the defenses
+   *  in `defenses` that meet this blow on `covered`. A blow from no card
+   *  meets none. A defense that has not chosen its card is bound to the first
+   *  card whose blow reaches it. */
+  private meeting(defenses: Defense[], covered: Character, blow: Blow): Defense[] {
+    const card = blow.meetsAs;
+    if (!card || !defenses.length) return [];
+    const { blocks } = this.wallOf(covered);
+    return defenses.filter(d => {
+      const key = this.defenseKey(d);
+      const b = blocks.get(key);
+      if (!b) { blocks.set(key, { attacker: blow.attacker, card }); return true; }
+      return b.attacker === blow.attacker && b.card === card;
+    });
   }
 
   addCombatant(team: number, c: Character): void {
@@ -1719,6 +1779,13 @@ export class CombatEngine implements EngineApi, AIView {
         // from now on is made against the blockers. Blocks stack: two or more
         // blockers form a wall that contests with the SUM of their defenses.
         for (const e of blocked) e.blockers.push({ defender: actor, action: action.def });
+        // It blocks ONE attack card (rules.md, 2026-12-12), chosen now that
+        // the attacks have aimed: on each body it covers, among the enemy
+        // cards aimed there; against a blocked enemy, that enemy's card.
+        // A blocker's blows from the blocked enemy are forced onto its own body.
+        const blockedCard = blocked.length ? this.pending.slice(this.pendingIndex).find(q => q.actor === blocked[0] && !q.cancelled) : undefined;
+        if (blockedCard) this.wallOf(actor).blocks.set(this.defenseKey(defenseOf({ defender: actor, action: action.def })), { attacker: blockedCard.actor, card: blockedCard.action.def });
+        else for (const body of guardedOthers.length ? guardedOthers : [actor]) this.chooseBlock(actor, action.def, body);
         if (blocked.length) {
           this.log('defense', `${actor.name} «${action.def.name}» bloqueja ${blocked.map(e => e.name).join(', ')}.`, actor.team);
         }
@@ -1764,7 +1831,7 @@ export class CombatEngine implements EngineApi, AIView {
         let baseRoll = perTarget ? 0 : (this.presetAttackRoll(actor, action.def, list) ?? this.rollDiceFor(actor, action.def.dice, 'attack'));
         let blow: BlowInfo = { id: ++this.blowSeq, attacker: actor, targets: [...list] };
         const cardBlowOf = (roll: number): Blow => ({
-          attacker: actor, card: action.def, skillId: action.def.skillId, rollBonus: action.def.rollBonus ?? 0, roll, fixed: false,
+          attacker: actor, card: action.def, meetsAs: action.def, skillId: action.def.skillId, rollBonus: action.def.rollBonus ?? 0, roll, fixed: false,
           label: `${actor.name} «${action.def.name}»`, info: blow, ignoreArmor: false, ignoreDefense: false, defenseAdds: false, minDefenseRolls: 1,
         });
         for (const t of list) {
@@ -2024,17 +2091,17 @@ export class CombatEngine implements EngineApi, AIView {
     // ordinary path below.
     // A status on the target's side may stand in front of the blow instead of
     // every guard there (guardsBlow).
-    // ATTACKS ADD UP: every blow on this body is contested against what is
-    // LEFT of the defenses covering it, after the blows they already met this
-    // round (`guardMetOn`; rules.md).
+    // A DEFENSE BLOCKS ONE ATTACK CARD (rules.md, 2026-12-12): of the
+    // defenses covering this body, only those blocking this blow's card meet
+    // it, each with its whole roll; a blow from no card meets none.
     const defenseRolls = blow.minDefenseRolls;
     let defenses: Defense[] = [];
     if (!bypass) {
       const blockWall = forcedByBlock ? this.livingBlockers(source) : [];
       const replaced = this.replacedGuards(target, source, blow.info);
-      defenses = replaced ? replaced.map(defenseOf)
+      defenses = this.meeting(replaced ? replaced.map(defenseOf)
         : blockWall.length >= 2 && blockWall.some(g => g.defender === target) ? blockWall.map(defenseOf)
-          : [...this.activeGuards(target, source, mods.ignoreAllyGuards).map(defenseOf), ...this.standingDefenses(target)];
+          : [...this.activeGuards(target, source, mods.ignoreAllyGuards).map(defenseOf), ...this.standingDefenses(target)], target, blow);
       if (defenses.length >= 2) {
         return this.resolveAttackOnWall(blow, target, defenses, mods, statusMods, attackTotal, blow.roll + extraDice, atkBonus, defenseRolls);
       }
@@ -2062,7 +2129,7 @@ export class CombatEngine implements EngineApi, AIView {
     } else if (defense) {
       const defender = defense.defender;
       const { roll: defRoll, bonus: defBonus } = this.rollDefense(defense, defenseRolls, target);
-      let defenderTotal = Math.max(0, defRoll + defBonus - mods.defensePenalty - this.guardUsedOn(target));
+      let defenderTotal = Math.max(0, defRoll + defBonus - mods.defensePenalty);
       // Clutch status adjustments, seeing both totals (rune flares & co.).
       const adjustedAttacker = this.adjustContestTotal(source, attackTotal, defenderTotal, 'attack');
       contestAttack = adjustedAttacker;
@@ -2071,7 +2138,6 @@ export class CombatEngine implements EngineApi, AIView {
       const armor = mods.ignoreArmor ? 0 : struck.getPassiveArmor();
       if (!this.silent) this.log('roll', `🎲 ${who}: atac ${this.fmtContestSide(blow.roll + extraDice, atkBonus, adjustedAttacker)} vs ${defender.name} «${defense.name}»: defensa ${this.fmtDefenseSide(defRoll, defBonus, defenderTotal, armor)}`, source.team);
       const res = resolveAttack(adjustedAttacker, defenderTotal);
-      this.meet(target, adjustedAttacker);
       hit = res.hit; margin = res.margin;
       // Learning: the loser of the contest levels on a close loss (tie = the
       // attacker losing by 0).
@@ -2116,8 +2182,8 @@ export class CombatEngine implements EngineApi, AIView {
   }
 
   /** Defensa conjunta (guard walls, block walls, standing walls alike): the
-   *  blow contests the SUM of every wall member's defense roll, less what
-   *  the wall already met this round. If it breaks, the bodies behind it
+   *  blow contests the SUM of the defense rolls of every wall member blocking
+   *  its card. If it breaks, the bodies behind it
    *  share the damage (`breachShared`); on a
    *  close breach (≤ SKILL_UP_MARGIN) every member learns — they failed
    *  together. */
@@ -2125,10 +2191,9 @@ export class CombatEngine implements EngineApi, AIView {
     const source = blow.attacker;
     const { adjustedAttacker, sum, weak, detail } = this.rollWall(source, wall, attackTotal, defenseRolls, target);
     // A defense penalty bites the wall's joint total once, not once per member.
-    const wallTotal = Math.max(0, sum - mods.defensePenalty - this.guardUsedOn(target));
+    const wallTotal = Math.max(0, sum - mods.defensePenalty);
     if (!this.silent) this.log('roll', `🎲 ${blow.label}: atac ${this.fmtContestSide(atkRoll, atkBonus, adjustedAttacker)} vs mur: ${detail}${mods.defensePenalty ? ` −${mods.defensePenalty}` : ''}`, source.team);
     const res = blow.defenseAdds ? { hit: true, margin: adjustedAttacker + wallTotal } : resolveAttack(adjustedAttacker, wallTotal);
-    if (!blow.defenseAdds) this.meet(target, adjustedAttacker);
     if (!res.hit) {
       if (checkSkillUp(-res.margin)) source.raiseSkill(blow.skillId);
       this.log('defense', `🛡️ El mur atura l'atac de ${blow.label}.`, wall[0].defender.team);

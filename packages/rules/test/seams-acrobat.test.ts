@@ -74,7 +74,7 @@ describe('attackTargetsExcluded: one the holder cannot reach', () => {
     const registry = new EffectRegistry();
     registry.register('strike', {
       getTargetRequirement() { return 'enemy'; },
-      onResolve(ctx) { seen.push(ctx.engine.performExtraAttack(ctx.source, ctx.targets[0], flatDice(6))); },
+      onResolve(ctx) { seen.push(ctx.engine.performExtraAttack(ctx.source, ctx.targets[0], flatDice(6), { ofCard: ctx.action })); },
     });
     const x = fighter('X', [focusCard()], { pv: 20 });
     const foe = fighter('Foe', [focusCard('f', { effects: [{ type: 'strike' }] })]);
@@ -123,7 +123,7 @@ describe('onAllyTargeted: a defender that dives to whoever is attacked first', (
     const registry = new EffectRegistry();
     registry.register('strike', {
       getTargetRequirement() { return 'enemy'; },
-      onResolve(ctx) { ctx.engine.performExtraAttack(ctx.source, ctx.targets[0], flatDice(6)); },
+      onResolve(ctx) { ctx.engine.performExtraAttack(ctx.source, ctx.targets[0], flatDice(6), { ofCard: ctx.action }); },
     });
     const diver = fighter('Diver', [focusCard()], { pv: 20 });
     const ally = fighter('Ally', [focusCard()], { pv: 20 });
@@ -211,7 +211,7 @@ describe('performExtraAttack and the target', () => {
     const registry = new EffectRegistry();
     registry.register('strike', {
       getTargetRequirement() { return 'enemy'; },
-      onResolve(ctx) { seen.push(ctx.engine.performExtraAttack(ctx.source, ctx.targets[0], flatDice(6))); },
+      onResolve(ctx) { seen.push(ctx.engine.performExtraAttack(ctx.source, ctx.targets[0], flatDice(6), { ofCard: ctx.action })); },
     });
     const me = fighter('Me', [focusCard('f', { effects: [{ type: 'strike' }] })]);
     const x = fighter('X', [focusCard()], { pv: 20 });

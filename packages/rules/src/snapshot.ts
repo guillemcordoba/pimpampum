@@ -211,7 +211,7 @@ export interface EngineSnapshot {
   pendingIndex: number; tierKey: number | null; revealSettled: boolean;
   tierAlive: Ref[]; tierInterrupted: Ref[]; skippingThisRound: Ref[];
   /** Mid-round: each covered body's defense rolls and the attack points they met. */
-  walls?: [Ref, [string, number][], number][];
+  walls?: [Ref, [string, number][], Encoded][];
   revealedPlan: { team: number; idx: number; actionIdx: number }[];
   aimingIdx: number | null; choosingIdx: number | null; roundPrepared: boolean;
 }

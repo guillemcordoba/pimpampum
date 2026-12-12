@@ -340,7 +340,7 @@ const XI_EFFECTS: Record<string, EffectHandler> = {
       const dice = ctx.action.dice;
       if (!t?.isAlive() || !dice) return;
       ctx.engine.performExtraAttack(ctx.source, t, dice, {
-        skillId: ctx.action.skillId, rollBonus: ctx.action.rollBonus ?? 0, defenseAdds: true,
+        skillId: ctx.action.skillId, rollBonus: ctx.action.rollBonus ?? 0, defenseAdds: true, ofCard: ctx.action,
         label: `${ctx.source.name} «${ctx.action.name}»`,
       });
     },
@@ -408,7 +408,7 @@ const XI_EFFECTS: Record<string, EffectHandler> = {
       for (let blow = 2; blow <= blows; blow++) {
         if (!target.isAlive() || !ctx.source.isAlive()) break;
         const r = ctx.engine.performExtraAttack(ctx.source, target, dice, {
-          skillId, rollBonus, label: `${ctx.source.name} «${ctx.action.name}» (${blow})`,
+          skillId, rollBonus, ofCard: ctx.action, label: `${ctx.source.name} «${ctx.action.name}» (${blow})`,
         });
         if (r.damage > 0 && r.recipient === target) wounds++;
       }

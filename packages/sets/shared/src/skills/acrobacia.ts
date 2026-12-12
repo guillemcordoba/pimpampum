@@ -130,7 +130,7 @@ const ACROBACIA_EFFECTS: Record<string, EffectHandler> = {
       if (!t?.isAlive() || !dice) return;
       const blow = ctx.engine.performExtraAttack(ctx.source, t, dice, {
         skillId: ctx.action.skillId, rollBonus: ctx.action.rollBonus ?? 0,
-        minDefenseRolls: num(ctx.params, 'rolls', 5), label: `${ctx.source.name} «${ctx.action.name}»`,
+        minDefenseRolls: num(ctx.params, 'rolls', 5), ofCard: ctx.action, label: `${ctx.source.name} «${ctx.action.name}»`,
       });
       if (blow.damage > 0) floor(ctx.engine, blow.recipient ?? t, ctx.source.team, num(ctx.params, 'bonus', 2));
     },
@@ -263,7 +263,7 @@ const ACROBACIA_EFFECTS: Record<string, EffectHandler> = {
       for (let blow = 2; blow <= total; blow++) {
         if (!target.isAlive() || !ctx.source.isAlive()) break;
         const r = ctx.engine.performExtraAttack(ctx.source, target, dice, {
-          skillId: ctx.action.skillId, rollBonus, label: `${ctx.source.name} «${ctx.action.name}» (cop ${blow})`,
+          skillId: ctx.action.skillId, rollBonus, ofCard: ctx.action, label: `${ctx.source.name} «${ctx.action.name}» (cop ${blow})`,
         });
         if (r.damage <= 0) break;
         if (r.recipient) wounded.add(r.recipient);

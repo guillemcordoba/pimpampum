@@ -93,7 +93,11 @@ describe('flanking (AttackModifiers.defensePenalty)', () => {
     const d = makeChar('D', 20, [defenseDef('parada', { dice: new DiceRoll(1, 1), rollBonus: defBonus }), focusDef()]);
     const e1 = makeChar('E1', 50, [atkDef('obre', {})]);
     const e2 = makeChar('E2', 50, [atkDef('traidora', { rollBonus: flankBonus, effects: [{ type: 'flanking' }] })]);
-    const engine = new CombatEngine([d], [e1, e2], { registry: theRegistry(), actionChooser: firstLegalChooser });
+    // D's defense blocks the flanker's card (a defense blocks one card, rules.md).
+    const engine = new CombatEngine([d], [e1, e2], {
+      registry: theRegistry(), actionChooser: firstLegalChooser,
+      blockChooser: (_e, _d, _def, _body, options) => options.findIndex(o => o.actor === e2),
+    });
     return { d, engine };
   }
   const bothAtD = [
@@ -104,11 +108,11 @@ describe('flanking (AttackModifiers.defensePenalty)', () => {
   const focusing = { team: 0, idx: 0, actionIdx: 1 };
 
   it('a flanked defense is lowered by 3, so a blow that would miss now lands', () => {
-    // Defense 1+5=6, less the opener's 1 it has met. Flanking attack 1+3=4 →
-    // 4 vs 6−1−3=2 → margin 2.
+    // The opener's 1 lands whole on D, who blocks the flanker. Defense 1+5=6;
+    // flanking attack 1+3=4 → 4 vs 6−3=3 → margin 1.
     const { d, engine } = flankSetup(5, 3);
     runRoundRaw(engine, [selfGuard, ...bothAtD]);
-    expect(d.currentPV).toBe(18);
+    expect(d.currentPV).toBe(20 - 1 - 1);
   });
 
   it('without an ally opening the target there is no penalty', () => {

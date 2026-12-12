@@ -371,6 +371,36 @@ function byNeed(view: AIView, actor: Character, allies: Character[]): Character[
 }
 
 /**
+ * WHICH ATTACK CARD A DEFENSE BLOCKS (rules.md, 2026-12-12): of the enemy
+ * cards aimed at `body`, the one where this defense saves the most — the
+ * expected damage through the defenses already blocking that card, less what
+ * gets through once this one joins them (a wall sums its rolls). A card that
+ * rolls no attack saves nothing; with nothing saved anywhere, the first card.
+ */
+export function pickBlockedCard(
+  view: AIView, defender: Character, def: ActionDefinition, body: Character, options: readonly PendingSummary[],
+): number | null {
+  if (!options.length) return null;
+  const armour = body.getPassiveArmor();
+  const mine = (def.rollBonus ?? 0) + defender.getRollBonus(def.skillId, 'defense');
+  const already = view.blockedCardsOn(body);
+  let best = 0;
+  let bestSaved = 0;
+  options.forEach((o, i) => {
+    if (o.actionType !== ActionType.Atac || !o.action.dice) return;
+    const atk = attackParts(o.actor, o.action);
+    const wall = already
+      .filter(b => b.blocks.attacker === o.actor && b.blocks.card === o.action && b.card)
+      .reduce((sum, b) => sum + (b.card!.dice?.average() ?? 0) + (b.card!.rollBonus ?? 0) + b.defender.getRollBonus(b.card!.skillId, 'defense'), 0);
+    const before = expectedExcess(atk.dice, atk.flat, undefined, wall, armour);
+    const after = expectedExcess(atk.dice, atk.flat, def.dice, mine + wall, armour);
+    const saved = before - after;
+    if (saved > bestSaved) { bestSaved = saved; best = i; }
+  });
+  return best;
+}
+
+/**
  * Target choice for an AI actor, with what a human at the table sees at that
  * moment. An ATTACK aims at the reveal: every card is face up, but no defense
  * has chosen whom it guards yet — so cover is predicted from the revealed
@@ -422,8 +452,8 @@ export function pickResolveTargets(
   // already land where they aimed (`incoming`); the rest may still join a kill.
   let teamFollowUp = 0;
   const incoming = new Map<Character, number>();
-  /** The attack points allies have already aimed at each body: they use up its guard. */
-  const aimedAt = new Map<Character, number>();
+  /** How many allied attack cards already aim at each body: a guard blocks one of them. */
+  const aimedCards = new Map<Character, number>();
   if (def.actionType === ActionType.Atac) {
     for (const p of pending) {
       if (p.resolved || p.cancelled || p.actor === actor || p.actor.team !== actor.team
@@ -432,7 +462,7 @@ export function pickResolveTargets(
       if (!ally) continue;
       if (p.targets) {
         for (const t of p.targets) incoming.set(t, (incoming.get(t) ?? 0) + Math.max(0, expectedAttackTotal(p.actor, ally) - t.getPassiveArmor()));
-        for (const t of p.targets) aimedAt.set(t, (aimedAt.get(t) ?? 0) + expectedAttackTotal(p.actor, ally));
+        for (const t of p.targets) aimedCards.set(t, (aimedCards.get(t) ?? 0) + 1);
       } else if ((ally.targetCount ?? 1) === 1) teamFollowUp += expectedAttackTotal(p.actor, ally);
     }
   }
@@ -465,13 +495,16 @@ export function pickResolveTargets(
       + g.defender.getRollBonus(g.action.skillId, 'defense');
     const [first, ...rest] = wall;
     const others = rest.reduce((s, g) => s + (g.fixedTotal ?? (g.action.dice?.average() ?? 0) + flatOf(g)), 0);
-    // Attacks add up: the wall has less left for this blow by what it has met
-    // and by what allies have aimed at it; never less than nothing.
-    const used = Math.round(view.guardMetOn(e) + (aimedAt.get(e) ?? 0));
     const through = first.fixedTotal !== undefined
-      ? expectedExcess(atk.dice, atk.flat, undefined, first.fixedTotal + others - used, armour)
-      : expectedExcess(atk.dice, atk.flat, first.action.dice, flatOf(first) + others - used, armour);
-    return used ? Math.min(through, expectedExcess(atk.dice, atk.flat, undefined, 0, armour)) : through;
+      ? expectedExcess(atk.dice, atk.flat, undefined, first.fixedTotal + others, armour)
+      : expectedExcess(atk.dice, atk.flat, first.action.dice, flatOf(first) + others, armour);
+    // A defense blocks ONE attack card (rules.md): with allies' cards aimed
+    // at the same body, the wall may be spent on one of theirs. Read as an
+    // even chance per card that the guards are not on this one.
+    const aimed = aimedCards.get(e) ?? 0;
+    if (!aimed) return through;
+    const covered = Math.min(1, wall.length / (aimed + 1));
+    return covered * through + (1 - covered) * expectedExcess(atk.dice, atk.flat, undefined, 0, armour);
   };
   const score = (e: Character): number => {
     // An ATTACK aims at the biggest share of its full health the blow removes

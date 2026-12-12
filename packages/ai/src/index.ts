@@ -19,12 +19,12 @@
  * Both return the pair of choosers an engine needs, so a caller wires the AI
  * in once and the engine never learns what it is.
  */
-import type { CombatEngine, Character, ActionDefinition, TargetRequirement } from '@pimpampum/rules';
-import { selectAction, pickResolveTargets } from './policy.js';
+import type { CombatEngine, CombatEngineOptions, Character, ActionDefinition, TargetRequirement } from '@pimpampum/rules';
+import { selectAction, pickResolveTargets, pickBlockedCard } from './policy.js';
 import { bestResponse, DEFAULT_LOOKAHEAD, searchTargets, type LookaheadOptions } from './lookahead.js';
 
 export {
-  selectAction, actionOdds, pickResolveTargets, expectedAttackTotal, estimateExpectedDamage,
+  selectAction, actionOdds, pickResolveTargets, pickBlockedCard, expectedAttackTotal, estimateExpectedDamage,
 } from './policy.js';
 export {
   bestResponse, evaluatePlan, positionScore, lookaheadChooser, rolloutOdds, opponentModel, DEFAULT_LOOKAHEAD, DEFAULT_EVAL_WEIGHTS,
@@ -41,6 +41,8 @@ export interface Policy {
   ) => Character[];
   /** How a card's reveal option is picked; omit for the card's own hint. */
   optionChooser?: (engine: CombatEngine, actor: Character, def: ActionDefinition, options: readonly string[]) => number | null;
+  /** Which attack card a defense blocks (rules.md). */
+  blockChooser: NonNullable<CombatEngineOptions['blockChooser']>;
 }
 
 /**
@@ -73,6 +75,7 @@ export function aiPolicy(opts: Partial<LookaheadOptions> = {}): Policy {
     targetChooser: (engine, actor, def, req, count, pool) => depth >= 1
       ? searchTargets(engine as CombatEngine, actor, def, req, count, pool, full.targetSamples ?? 0)
       : pickResolveTargets(engine, actor, def, req, count, pool),
+    blockChooser: pickBlockedCard,
   };
 }
 

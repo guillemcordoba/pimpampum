@@ -48,9 +48,9 @@ export interface AIView {
   enemiesOf(c: Character): Character[];
   /** This round's queue as revealed to everyone (empty before planActions). */
   pendingSummary(): readonly PendingSummary[];
-  /** The attack points the defenses covering `body` have already met this
-   *  round: a blow is contested against what is left of them (rules.md). */
-  guardMetOn(body: Character): number;
+  /** The attack card each defense covering `body` blocks this round, once
+   *  chosen: a defense meets only that card's blows (rules.md). */
+  blockedCardsOn(body: Character): readonly { defender: Character; card?: ActionDefinition; blocks: { attacker: Character; card: ActionDefinition } }[];
 }
 
 export interface PlannedAction {

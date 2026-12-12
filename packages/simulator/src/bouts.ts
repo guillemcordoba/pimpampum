@@ -59,6 +59,8 @@ interface BoutJob { set: SetRef; recipes: KitRecipe[]; bouts: Bout[]; key: strin
 
 /** How the search aims, for the players that are the search. */
 const TARGETS = aiPolicy(DEFAULT_LOOKAHEAD).targetChooser as Aim;
+/** Which card the search's defenses block. */
+const BLOCK = aiPolicy(DEFAULT_LOOKAHEAD).blockChooser;
 
 function field(corner: Corner, tag: string, extra: ReadonlyMap<string, ActionDefinition>): Character[] {
   const set = theSet();
@@ -86,6 +88,9 @@ function playBout(bout: Bout, extra: ReadonlyMap<string, ActionDefinition>): Bou
     const played = playFight(teams, {
       policy: {
         targetChooser: (en, actor, def, req, count, candidates) => aims[actor.team](en as CombatEngine, actor, def, req, count, candidates),
+        // Which card a defense blocks: the search's players weigh it; a rule
+        // reads nothing it does not name, so its defenses take the first card.
+        blockChooser: (en, d, def, body, options) => (pool[d.team].rule ? null : BLOCK(en, d, def, body, options)),
         actionChooser: (en, c) => {
           const engine = en as CombatEngine;
           if (!bout.reveal) return choosers[c.team](engine, c);

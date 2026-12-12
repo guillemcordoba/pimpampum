@@ -251,5 +251,5 @@ function performSecondAttack(ctx: EffectContext): void {
     t = pool[Math.floor(random() * pool.length)];
   }
   if (!t) return;
-  ctx.engine.performExtraAttack(ctx.source, t, dice, { skillId: ctx.action.skillId, label: `${ctx.source.name} segon atac` });
+  ctx.engine.performExtraAttack(ctx.source, t, dice, { skillId: ctx.action.skillId, ofCard: ctx.action, label: `${ctx.source.name} segon atac` });
 }

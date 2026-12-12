@@ -30,7 +30,7 @@ describe('performExtraAttack', () => {
     const registry = new EffectRegistry();
     registry.register('strike', {
       getTargetRequirement() { return 'enemy'; },
-      onResolve(ctx) { seen.push(ctx.engine.performExtraAttack(ctx.source, ctx.targets[0], flatDice(6), { ...opts, label: 'extra' })); },
+      onResolve(ctx) { seen.push(ctx.engine.performExtraAttack(ctx.source, ctx.targets[0], flatDice(6), { ...opts, ofCard: ctx.action, label: 'extra' })); },
     });
     return registry;
   }
