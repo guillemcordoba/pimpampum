@@ -119,7 +119,7 @@ const AIR_EFFECTS: Record<string, EffectHandler> = {
         const t = ctx.targets[b]?.isAlive() ? ctx.targets[b] : ctx.targets.find(a => a.isAlive());
         if (!t) break;
         ctx.engine.performExtraAttack(ctx.source, t, dice, {
-          skillId: ctx.action.skillId, rollBonus: ctx.action.rollBonus ?? 0, label: `${ctx.source.name} «${ctx.action.name}» (${b + 1})`,
+          skillId: ctx.action.skillId, rollBonus: ctx.action.rollBonus ?? 0, ofCard: ctx.action, label: `${ctx.source.name} «${ctx.action.name}» (${b + 1})`,
         });
       }
     },

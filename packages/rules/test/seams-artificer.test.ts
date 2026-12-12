@@ -102,7 +102,7 @@ describe('onAllyTargeted returning true: the blow passes over that ally', () => 
     const registry = new EffectRegistry();
     registry.register('strike', {
       getTargetRequirement() { return 'enemy'; },
-      onResolve(ctx) { seen.push(ctx.engine.performExtraAttack(ctx.source, ctx.targets[0], flatDice(6))); },
+      onResolve(ctx) { seen.push(ctx.engine.performExtraAttack(ctx.source, ctx.targets[0], flatDice(6), { ofCard: ctx.action })); },
     });
     const hooker = fighter('Hooker', [focusCard()], { pv: 20 });
     hooker.setStatus('yank', 1, 1, undefined, YANK);
@@ -170,7 +170,7 @@ describe('guardsBlow: a stand-in for every guard on the side', () => {
     const registry = new EffectRegistry();
     registry.register('strike', {
       getTargetRequirement() { return 'enemy'; },
-      onResolve(ctx) { ctx.engine.performExtraAttack(ctx.source, ctx.targets[0], flatDice(6)); },
+      onResolve(ctx) { ctx.engine.performExtraAttack(ctx.source, ctx.targets[0], flatDice(6), { ofCard: ctx.action }); },
     });
     const maker = fighter('Maker', [focusCard()], { pv: 20 });
     maker.setStatus('colossus', 1, -1, undefined, standIn(defenseCard('colossus'), 4, rolled));
@@ -235,7 +235,7 @@ describe('performAreaAttack: one roll over several targets', () => {
     const seen: ExtraAttackResult[][] = [];
     const registry = new EffectRegistry();
     registry.register('spin', {
-      onResolve(ctx) { seen.push(ctx.engine.performAreaAttack(ctx.source, ctx.engine.enemiesOf(ctx.source), new DiceRoll(1, 6))); },
+      onResolve(ctx) { seen.push(ctx.engine.performAreaAttack(ctx.source, ctx.engine.enemiesOf(ctx.source), new DiceRoll(1, 6), { ofCard: ctx.action })); },
     });
     const me = fighter('Me', [focusCard('f', { effects: [{ type: 'spin' }] })]);
     const x = fighter('X', [focusCard()], { pv: 20 });

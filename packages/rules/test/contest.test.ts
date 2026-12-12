@@ -1,12 +1,14 @@
 /**
- * ONE CONTEST FOR EVERY BLOW (rulings of 2026-11-01): an extra blow — a
- * counter, a strike again — is rolled and defended like a card's attack
- * (roll bonuses, fatigue, walls, the defenders' cards), but
- * it is not a card play, so no card's own effects run for it. A total thrown
- * on is contested as it is. A standing wall defends like a live defense and
- * joins any guard into a wall. ATTACKS ADD UP (the user, 2026-11-13): a
- * defense rolls once a round, and every blow on the body it covers, extra
- * ones included, meets what the earlier blows left of it.
+ * ONE CONTEST FOR EVERY BLOW (rulings of 2026-11-01): an extra blow is rolled
+ * like a card's attack (roll bonuses, fatigue), but it is not a card play, so
+ * no card's own effects run for it. A total thrown on is contested as it is.
+ * A standing wall defends like a live defense and joins any guard into a
+ * wall. A DEFENSE BLOCKS ONE ATTACK CARD (the user, 2026-12-12): it rolls once
+ * a round and meets, whole, every blow of the one card it blocks on the body
+ * it covers; other cards' blows pass it by — save an area attack, which meets
+ * every defense on the body — and so does a blow from no card
+ * (a counter, a returned blow). An extra blow that is part of a card (a blade
+ * of it, its second blow: `ofCard`) is met as that card.
  */
 import { describe, it, expect } from 'vitest';
 import { CombatEngine, DiceRoll, EffectRegistry, withSeed, type StatusBehavior } from '../src/index.js';
@@ -58,16 +60,16 @@ describe('an extra blow', () => {
     const e = new CombatEngine([a], [d], { registry: r });
     playRound(e, [{ team: 0, idx: 0, actionIdx: 0, targets: [{ team: 1, idx: 0 }] }, { team: 1, idx: 0, actionIdx: 0, targets: [{ team: 1, idx: 0 }] }]);
     expect(extras, 'one extra blow for the card\'s one hit').toBe(1);
-    // 201 − 1 uses the guard up; the extra 51 lands whole.
+    // 201 − 1 through the guard; the extra 51, from no card, meets no defense.
     expect(d.currentPV).toBe(500 - 200 - 51);
   });
 
-  it('meets the defender\'s card like an attack does: a parried extra blow is answered', () => {
+  it('part of a card, meets the defender\'s card like an attack does: a parried blow is answered', () => {
     const a = fighter('A', [attackCard('hit', { dice: one(), rollBonus: 200, effects: [{ type: 'strike_again' }] })], { pv: 100 });
     const t = fighter('T', [focusCard()], { pv: 500 });
     const d = fighter('D', [defenseCard('parry', { dice: one(), rollBonus: 100, effects: [{ type: 'riposte' }] })], { pv: 500 });
-    // A hits T, open; its extra blow goes to D, behind its own guard.
-    const r = registry(ctx => ctx.engine.performExtraAttack(ctx.source, d, one(), { skillId: TEST_SKILL }));
+    // A hits T, open; its card's second blow goes to D, behind its own guard.
+    const r = registry(ctx => ctx.engine.performExtraAttack(ctx.source, d, one(), { skillId: TEST_SKILL, ofCard: ctx.action }));
     const e = new CombatEngine([a], [t, d], { registry: r });
     playRound(e, [{ team: 0, idx: 0, actionIdx: 0, targets: [{ team: 1, idx: 0 }] }, { team: 1, idx: 0, actionIdx: 0 }, { team: 1, idx: 1, actionIdx: 0, targets: [{ team: 1, idx: 1 }] }]);
     // The extra blow's 1 is parried by D's 101, and D's card answers it: 1 on A.
@@ -75,15 +77,25 @@ describe('an extra blow', () => {
     expect(a.currentPV).toBe(100 - 1);
   });
 
-  it('meets what the card\'s blow left of the guard: the guard rolls once, and a spent guard stops nothing', () => {
+  it('part of a card, meets the whole guard blocking that card, which rolls once', () => {
     const guardDice = new CountingDice(1, 1);
-    const r = registry(ctx => ctx.engine.performExtraAttack(ctx.source, ctx.targets[0], one(), { skillId: TEST_SKILL }));
+    const r = registry(ctx => ctx.engine.performExtraAttack(ctx.source, ctx.targets[0], one(), { skillId: TEST_SKILL, ofCard: ctx.action }));
     const a = fighter('A', [attackCard('hit', { dice: one(), rollBonus: 4, effects: [{ type: 'strike_again' }] })], { pv: 100 });
     const d = fighter('D', [defenseCard('parry', { dice: guardDice, rollBonus: 2 })], { pv: 100 });
     const e = new CombatEngine([a], [d], { registry: r });
     playRound(e, [{ team: 0, idx: 0, actionIdx: 0, targets: [{ team: 1, idx: 0 }] }, { team: 1, idx: 0, actionIdx: 0, targets: [{ team: 1, idx: 0 }] }]);
     expect(guardDice.calls).toBe(1);
-    // The card's 5 breaks the guard's 3 by 2 and uses it up; the extra 1 lands whole.
+    // The card's 5 breaks the guard's 3 by 2; its second blow, 1, meets the whole 3.
+    expect(d.currentPV).toBe(100 - 2);
+  });
+
+  it('from no card, meets no defense', () => {
+    const r = registry(ctx => ctx.engine.performExtraAttack(ctx.source, ctx.targets[0], one(), { skillId: TEST_SKILL }));
+    const a = fighter('A', [attackCard('hit', { dice: one(), rollBonus: 4, effects: [{ type: 'strike_again' }] })], { pv: 100 });
+    const d = fighter('D', [defenseCard('parry', { dice: one(), rollBonus: 2 })], { pv: 100 });
+    const e = new CombatEngine([a], [d], { registry: r });
+    playRound(e, [{ team: 0, idx: 0, actionIdx: 0, targets: [{ team: 1, idx: 0 }] }, { team: 1, idx: 0, actionIdx: 0, targets: [{ team: 1, idx: 0 }] }]);
+    // The card's 5 through the guard's 3: 2; the extra 1, open.
     expect(d.currentPV).toBe(100 - 2 - 1);
   });
 });
@@ -94,7 +106,7 @@ describe('an extra blow with defense options', () => {
     const r = registry();
     r.register('throw', {
       getTargetRequirement: () => 'enemy',
-      onResolve: ctx => { ctx.engine.performExtraAttack(ctx.source, ctx.targets[0], 3, opts); },
+      onResolve: ctx => { ctx.engine.performExtraAttack(ctx.source, ctx.targets[0], 3, { ...opts, ofCard: ctx.action }); },
     });
     return { r, a: fighter('A', [focusCard('throw', { effects: [{ type: 'throw' }] })], { pv: 100 }) };
   }
@@ -203,7 +215,7 @@ describe('every PV loss says how it arrived', () => {
   });
 });
 
-describe('attacks add up against the defenses', () => {
+describe('a defense blocks one attack card', () => {
   const hit = (total: number) => attackCard('hit', { dice: one(), rollBonus: total - 1 });
   const parry = (total: number, dice: DiceRoll = one()) => defenseCard('parry', { dice, rollBonus: total - 1 });
   const at = (team: number, idx: number) => ({ team, idx });
@@ -212,14 +224,32 @@ describe('attacks add up against the defenses', () => {
     { team: 0, idx: 0, actionIdx: 0, targets: [at(1, 0)] }, { team: 0, idx: 1, actionIdx: 0, targets: [at(1, 0)] }, ...defenders,
   ];
 
-  it('two blows of 5 on a guard of 7 take 3: the second meets what the first left', () => {
+  it('two blows of 5 on a guard of 7: the card it blocks is held, the other lands whole', () => {
     const d = fighter('D', [parry(7)], { pv: 100 });
     const e = new CombatEngine([fighter('A', [hit(5)]), fighter('B', [hit(5)])], [d], { registry: registry() });
     playRound(e, twoOnOne([{ team: 1, idx: 0, actionIdx: 0, targets: [at(1, 0)] }]));
-    expect(d.currentPV).toBe(100 - 3);
+    expect(d.currentPV).toBe(100 - 5);
   });
 
-  it('a defense rolls once for the round, however many blows it meets', () => {
+  it('the defender chooses which card it blocks, once the attacks have aimed', () => {
+    const d = fighter('D', [parry(7)], { pv: 100 });
+    const a = fighter('A', [hit(4)]);
+    const b = fighter('B', [hit(6)]);
+    const seen: string[] = [];
+    const e = new CombatEngine([a, b], [d], {
+      registry: registry(),
+      blockChooser: (_e, _d, _def, body, options) => {
+        seen.push(...options.map(o => `${o.actor.name}→${body.name}`));
+        return options.findIndex(o => o.actor === b);
+      },
+    });
+    playRound(e, twoOnOne([{ team: 1, idx: 0, actionIdx: 0, targets: [at(1, 0)] }]));
+    expect(seen).toEqual(['A→D', 'B→D']);
+    // B's 6 is held; A's 4 lands whole.
+    expect(d.currentPV).toBe(100 - 4);
+  });
+
+  it('a defense rolls once for the round', () => {
     const guardDice = new CountingDice(1, 1);
     const d = fighter('D', [parry(7, guardDice)], { pv: 100 });
     const e = new CombatEngine([fighter('A', [hit(5)]), fighter('B', [hit(5)])], [d], { registry: registry() });
@@ -227,25 +257,39 @@ describe('attacks add up against the defenses', () => {
     expect(guardDice.calls).toBe(1);
   });
 
-  it('a spent guard is whole again the next round', () => {
-    const d = fighter('D', [parry(7)], { pv: 100 });
-    const e = new CombatEngine([fighter('A', [hit(5)]), fighter('B', [hit(5)])], [d], { registry: registry() });
-    const round = twoOnOne([{ team: 1, idx: 0, actionIdx: 0, targets: [at(1, 0)] }]);
-    playRound(e, round);
-    playRound(e, round);
-    expect(d.currentPV).toBe(100 - 3 - 3);
+  it('defenses blocking the same card add up; a card none blocks lands whole', () => {
+    const d = fighter('D', [parry(3)], { pv: 100 });
+    const g = fighter('G', [parry(4)], { pv: 100 });
+    const e = new CombatEngine([fighter('A', [hit(6)]), fighter('B', [hit(6)])], [d, g], { registry: registry() });
+    // Both guard D and block A's card: a wall of 7 holds it. B's 6 lands on D.
+    playRound(e, twoOnOne([{ team: 1, idx: 0, actionIdx: 0, targets: [at(1, 0)] }, { team: 1, idx: 1, actionIdx: 0, targets: [at(1, 0)] }]));
+    expect([d.currentPV, g.currentPV]).toEqual([100 - 6, 100]);
+  });
+
+  it('an area attack meets every defense on a body, whatever card each blocks', () => {
+    const d = fighter('D', [parry(3)], { pv: 100 });
+    const g = fighter('G', [parry(4)], { pv: 100 });
+    const sweep = attackCard('sweep', { dice: one(), rollBonus: 8, targetCount: 99 });
+    const e = new CombatEngine([fighter('A', [hit(5)]), fighter('B', [sweep])], [d, g], { registry: registry() });
+    playRound(e, [
+      { team: 0, idx: 0, actionIdx: 0, targets: [at(1, 0)] }, { team: 0, idx: 1, actionIdx: 0 },
+      { team: 1, idx: 0, actionIdx: 0, targets: [at(1, 0)] }, { team: 1, idx: 1, actionIdx: 0, targets: [at(1, 0)] },
+    ]);
+    // Both guard D and block A's 5: held by 7. The sweep's 9 meets the same 7
+    // on D (2, shared 1 and 1) and nothing on G, who guards D (9).
+    expect([d.currentPV, g.currentPV]).toEqual([100 - 1, 100 - 1 - 9]);
   });
 
   it('a wall that breaks shares the damage among its members, the odd point to its weak link', () => {
     const d = fighter('D', [parry(3)], { pv: 100 });
     const g = fighter('G', [parry(4)], { pv: 100 });
-    const e = new CombatEngine([fighter('A', [hit(6)]), fighter('B', [hit(6)])], [d, g], { registry: registry() });
-    // Both guard D: a wall of 7. The first 6 is held; the second meets 1 and breaks it by 5.
-    playRound(e, twoOnOne([{ team: 1, idx: 0, actionIdx: 0, targets: [at(1, 0)] }, { team: 1, idx: 1, actionIdx: 0, targets: [at(1, 0)] }]));
+    const e = new CombatEngine([fighter('A', [hit(12)])], [d, g], { registry: registry() });
+    // 12 against a wall of 7: 5, shared 3 on the weak link and 2.
+    playRound(e, [{ team: 0, idx: 0, actionIdx: 0, targets: [at(1, 0)] }, { team: 1, idx: 0, actionIdx: 0, targets: [at(1, 0)] }, { team: 1, idx: 1, actionIdx: 0, targets: [at(1, 0)] }]);
     expect([d.currentPV, g.currentPV]).toEqual([100 - 3, 100 - 2]);
   });
 
-  it('a copy made between two blows carries what the guard has met', () => {
+  it('a copy made between two blows carries which card the guard blocks', () => {
     const d = fighter('D', [parry(7)], { pv: 100 });
     const e = new CombatEngine([fighter('A', [hit(5)]), fighter('B', [hit(5)])], [d], { registry: registry() });
     e.prepareRound();
@@ -254,6 +298,6 @@ describe('attacks add up against the defenses', () => {
     e.resolveNextAction();   // the first blow, held
     const copy = e.clone();
     while (copy.resolveNextAction().kind !== 'done');
-    expect(copy.teams[1][0].currentPV).toBe(100 - 3);
+    expect(copy.teams[1][0].currentPV).toBe(100 - 5);
   });
 });

@@ -452,7 +452,7 @@ function again(ctx: EffectContext): void {
   if (!t || !t.isAlive()) return;
   const dice: DiceRoll | undefined = diceParam(ctx.params, 'dice') ?? ctx.action.dice;
   if (!dice) return;
-  ctx.engine.performExtraAttack(ctx.source, t, dice, { skillId: ctx.action.skillId, label: `${ctx.source.name} torna a colpejar` });
+  ctx.engine.performExtraAttack(ctx.source, t, dice, { skillId: ctx.action.skillId, ofCard: ctx.action, label: `${ctx.source.name} torna a colpejar` });
 }
 
 /** A fixed blow as dice (zero dice, the total as modifier). Live content
@@ -469,7 +469,7 @@ function hitDefenders(ctx: EffectContext): void {
   const defenders = [...new Set(t.guards.map(g => g.defender))].filter(d => d !== t && d.isAlive());
   for (const d of defenders) {
     // The same blow, thrown on: its total as it is.
-    ctx.engine.performExtraAttack(ctx.source, d, total, { label: `${ctx.action.name} (${d.name}, que defensava)` });
+    ctx.engine.performExtraAttack(ctx.source, d, total, { ofCard: ctx.action, label: `${ctx.action.name} (${d.name}, que defensava)` });
   }
 }
 

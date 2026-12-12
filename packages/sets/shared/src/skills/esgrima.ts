@@ -285,7 +285,7 @@ const ESGRIMA_EFFECTS: Record<string, EffectHandler> = {
         struck.add(next);
         const blow = ctx.engine.performExtraAttack(ctx.source, next, ctx.action.dice, {
           skillId, rollBonus: (ctx.action.rollBonus ?? 0) + (wieldedWeaponBonus(ctx.source) ?? 0),
-          label: `${ctx.source.name} «${ctx.action.name}»`,
+          ofCard: ctx.action, label: `${ctx.source.name} «${ctx.action.name}»`,
         });
         if (blow.damage <= 0) return;
       }

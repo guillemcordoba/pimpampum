@@ -217,10 +217,10 @@ describe('Artífex', () => {
     const striker = fighter('Striker', [blow(10), wait], { pv: 40 });
     const e = engineFor([me, ally], [sweeper, striker]);
     playRound(e, [sel(0, 0, 0), sel(0, 1, 0, T(0, 1)), sel(1, 0, 0), sel(1, 1, 0, T(0, 1))]);
-    // Every blow meets the colossus's 3 (the ally's own 50 is passed over):
-    // the sweep 7 on each, which uses it up, so the strike lands its 10 on the
-    // ally. Two of its three turns.
-    expect([me.currentPV, ally.currentPV]).toEqual([53, 13]);
+    // Every blow meets the colossus's 3 (the ally's own 50 is passed over),
+    // whole each time (a defense no longer spends): the sweep 7 on each, the
+    // strike 7 more on the ally. Two of its three turns.
+    expect([me.currentPV, ally.currentPV]).toEqual([53, 16]);
     expect(me.getStatusValue('colos-de-butxaca')).toBe(1);
     expect(me.fatigue).toBe(2);
     playRound(e, [sel(0, 0, 1), sel(0, 1, 1), sel(1, 0, 1), sel(1, 1, 0, T(0, 0))]);

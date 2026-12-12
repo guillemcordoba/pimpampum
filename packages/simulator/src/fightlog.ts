@@ -28,7 +28,7 @@ export interface FightLog {
 
 /** Who plays, and what each round tells them as it goes. */
 export interface FightPlay {
-  policy: Pick<CombatEngineOptions, 'actionChooser' | 'targetChooser'>;
+  policy: Pick<CombatEngineOptions, 'actionChooser' | 'targetChooser' | 'blockChooser'>;
   /** Called once a round's cards are planned, and once the round is over. */
   planned?(e: CombatEngine): void;
   ended?(e: CombatEngine): void;

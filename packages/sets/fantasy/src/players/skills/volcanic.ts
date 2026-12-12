@@ -93,7 +93,7 @@ const VOLCANIC_EFFECTS: Record<string, EffectHandler> = {
       ctx.source.setStatus('erupcio', n, 1);
       ctx.engine.log('attack', `${ctx.source.name} desferma l'Erupció amb ${n} de pressió: la muntanya no distingeix!`, ctx.source.team);
       for (const ally of ctx.engine.alliesOf(ctx.source, false)) {
-        ctx.engine.performExtraAttack(ctx.source, ally, new DiceRoll(n, 6), { skillId: VOLCANIC_SKILL_ID, label: 'Erupció' });
+        ctx.engine.performExtraAttack(ctx.source, ally, new DiceRoll(n, 6), { skillId: VOLCANIC_SKILL_ID, ofCard: ctx.action, label: 'Erupció' });
       }
     },
     modifyAttack(ctx) {

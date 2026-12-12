@@ -334,13 +334,13 @@ describe("Mestre de l'aire", () => {
     expect(foe.currentPV).toBe(24);
   });
 
-  it('Ràfega desviadora: a blow already turned aside is not turned again (no endless bounce)', () => {
+  it('Ràfega desviadora: a turned blow comes from no card, so no defense meets it (no endless bounce)', () => {
     const air = fighter('Aire', [flat('rafega-desviadora', 1, 100)], { pv: 30 });
     const striker = fighter('Foe', [blow(6)], { pv: 30 });
     const mirror = fighter('Mirall', [flat('rafega-desviadora', 1, 100)], { pv: 30 });
     playRound(engineFor([air], [striker, mirror]), [sel(0, 0, 0, T(0, 0)), sel(1, 0, 0, T(0, 0)), sel(1, 1, 0, T(1, 0))]);
-    // Turned on the striker, held by the mirror's gust, and there it stops.
-    expect([air.currentPV, striker.currentPV, mirror.currentPV]).toEqual([30, 30, 30]);
+    // Turned on the striker, past the mirror's gust, and there it stops.
+    expect([air.currentPV, striker.currentPV, mirror.currentPV]).toEqual([30, 24, 30]);
   });
 
   it('Asfíxia: unless someone wounds the bender, the chosen enemy falls at the end of next round; 2 fatigue', () => {
@@ -558,15 +558,15 @@ describe('Unagi', () => {
     expect(tank.currentPV).toBe(19);
   });
 
-  it('Remolí: every hero whose blow it holds takes the margin back', () => {
-    // Defense 10 against a blow of 4, then one of 3 against the 6 it has left:
-    // the attackers take 6 and 3.
+  it('Remolí: the hero whose blow it holds takes the margin back', () => {
+    // A defense blocks one card: 10 against H1's 4, who takes 6 back; H2's 3
+    // lands whole.
     const eel = fighter('Unagi', [flat('remoli', 1, 9)], { pv: 50 });
     const h1 = fighter('H1', [blow(4)], { pv: 30 });
     const h2 = fighter('H2', [blow(3)], { pv: 30 });
     playRound(engineFor([eel], [h1, h2]), [sel(0, 0, 0), sel(1, 0, 0, T(0, 0)), sel(1, 1, 0, T(0, 0))]);
-    expect(eel.currentPV).toBe(50);
-    expect([h1.currentPV, h2.currentPV]).toEqual([24, 27]);
+    expect(eel.currentPV).toBe(47);
+    expect([h1.currentPV, h2.currentPV]).toEqual([24, 30]);
   });
 
   it('Capbussada: next round its attacks cannot be defended', () => {

@@ -64,10 +64,27 @@ goal states its done-check: something the night can run and read on its own.
   desesperat is a normal card.
 - D7. Armour's price now that speed is gone (default: keep).
 - D8. The web app playing the elements set (19 web files import set-fantasy).
-- D9. Three choices inside the attacks-add-up rule (2026-11-13), the
-  assistant's until ruled: the odd point of a shared breach goes to the lowest
-  roller; each member of a broken wall takes its own armour off its share; an
-  absorbing guard (Berserk's) takes a broken wall's damage alone.
+- D9. Three choices inside the wall rule (2026-11-13, kept under the
+  one-card rule), the assistant's until ruled: the odd point of a shared
+  breach goes to the lowest roller; each member of a broken wall takes its own
+  armour off its share; an absorbing guard (Berserk's) takes a broken wall's
+  damage alone.
+- D10. **A defense blocks one attack card** (the owner, 2026-12-12) is in
+  the rules and the engine, NOT yet measured: `pnpm balance` before and after
+  is the first thing to read (the elements set's `known.ts` was read under
+  attacks adding up). The assistant's interim calls, until ruled:
+  a defense that no card aimed at when it resolved blocks the first card to
+  reach it; a standing wall (Mur de pedra, a dome) and a guard already rolled
+  block the first card that reaches them each round; the pool's rule players
+  take that same default (a rule reads nothing it does not name), only the
+  search's players choose (`pickBlockedCard`); a blocker blocks the blocked
+  enemy's card. Cards to look at again under the rule: Remolí (its text says
+  "every hero whose blow it holds"), Búnquer and Forma de pop (one defense
+  over the party: now one single-target card per body, every area attack), Ràfega desviadora (a turned blow
+  can no longer be blocked), the artificer's gadgets (marked as blows from no
+  card). The web app has no prompt for a human's block choice yet: a human
+  seat's defense blocks the first card to reach it. The audit of every defense
+  card's bonus on a hold is still to do.
 
 ## Decided, to implement
 

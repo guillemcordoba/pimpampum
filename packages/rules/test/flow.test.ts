@@ -281,7 +281,7 @@ describe('the end of a fight', () => {
   });
 });
 
-describe('swarmed: the attacks on a body add up against its defenses (rules.md)', () => {
+describe('swarmed: a defense blocks one attack card (rules.md)', () => {
   /** Mean PV lost by a d6 defender against `n` attacks of 9, over 3000
    *  rounds. 9 against a d6 always wins by 3 or more, so nobody learns a
    *  level mid-round and the arithmetic stays clean. */
@@ -300,7 +300,7 @@ describe('swarmed: the attacks on a body add up against its defenses (rules.md)'
     return lost / 3000;
   });
 
-  it('one defense covers every attack with what the earlier ones left of it: 5 and 4 against 6 take 3', () => {
+  it('one defense blocks one card, and the other lands whole: 5 and 4 against 6 take 4', () => {
     const a1 = fighter('A1', [attackCard('five', { dice: new DiceRoll(5, 1) })], { pv: 10 });
     const a2 = fighter('A2', [attackCard('four', { dice: new DiceRoll(4, 1) })], { pv: 10 });
     const d = fighter('D', [defenseCard('six', { rollBonus: 0, dice: new DiceRoll(6, 1) })], { pv: 20 });
@@ -310,7 +310,7 @@ describe('swarmed: the attacks on a body add up against its defenses (rules.md)'
       { team: 0, idx: 1, actionIdx: 0, targets: [at(1, 0)] },
       { team: 1, idx: 0, actionIdx: 0, targets: [at(1, 0)] },
     ]);
-    expect(d.currentPV).toBe(20 - 3);
+    expect(d.currentPV).toBe(20 - 4);
   });
 
   it('the defense is paid once: k attacks of 9 take 9k less one d6', () => {
