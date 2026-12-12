@@ -254,7 +254,9 @@ keeps, by covered body, each defense's one roll of the round and the card it
 blocks (`RoundWall`). The card is chosen when the defense resolves, among the
 enemy cards aimed at the body (`CombatEngineOptions.blockChooser`; the AI's is
 `pickBlockedCard`; with none, the first card whose blow arrives), and a blow
-meets only the defenses blocking its card (`Blow.meetsAs`), each whole
+meets only the defenses blocking its card (`Blow.meetsAs`), each whole — save
+an area blow (`BlowInfo.targets` over one body), which meets every defense on
+the body and is never offered as a choice
 (`blockedCardsOn` lets a policy read the choices). A wall that breaks shares
 the damage (`breachShared`). (The candidate rules measured against it, Envoltat among them, were options here until 2026-11-28 and are gone; git keeps them.) `EngineApi.contestRoll` is every other roll a
 character makes (a filter, a save, a self-hit), with the same terms.

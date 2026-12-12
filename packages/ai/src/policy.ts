@@ -371,8 +371,9 @@ function byNeed(view: AIView, actor: Character, allies: Character[]): Character[
 }
 
 /**
- * WHICH ATTACK CARD A DEFENSE BLOCKS (rules.md, 2026-12-12): of the enemy
- * cards aimed at `body`, the one where this defense saves the most — the
+ * WHICH ATTACK CARD A DEFENSE BLOCKS (rules.md, 2026-12-12): of the
+ * single-target enemy cards aimed at `body` (an area card meets every
+ * defense anyway), the one where this defense saves the most — the
  * expected damage through the defenses already blocking that card, less what
  * gets through once this one joins them (a wall sums its rolls). A card that
  * rolls no attack saves nothing; with nothing saved anywhere, the first card.
@@ -462,7 +463,7 @@ export function pickResolveTargets(
       if (!ally) continue;
       if (p.targets) {
         for (const t of p.targets) incoming.set(t, (incoming.get(t) ?? 0) + Math.max(0, expectedAttackTotal(p.actor, ally) - t.getPassiveArmor()));
-        for (const t of p.targets) aimedCards.set(t, (aimedCards.get(t) ?? 0) + 1);
+        if (p.targets.length === 1) aimedCards.set(p.targets[0], (aimedCards.get(p.targets[0]) ?? 0) + 1);
       } else if ((ally.targetCount ?? 1) === 1) teamFollowUp += expectedAttackTotal(p.actor, ally);
     }
   }
@@ -501,7 +502,8 @@ export function pickResolveTargets(
     // A defense blocks ONE attack card (rules.md): with allies' cards aimed
     // at the same body, the wall may be spent on one of theirs. Read as an
     // even chance per card that the guards are not on this one.
-    const aimed = aimedCards.get(e) ?? 0;
+    // An area blow meets every defense on the body: the whole wall.
+    const aimed = getActionTargetCount(def) > 1 ? 0 : aimedCards.get(e) ?? 0;
     if (!aimed) return through;
     const covered = Math.min(1, wall.length / (aimed + 1));
     return covered * through + (1 - covered) * expectedExcess(atk.dice, atk.flat, undefined, 0, armour);

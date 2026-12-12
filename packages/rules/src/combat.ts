@@ -159,7 +159,8 @@ export type TargetChooser = (
 ) => Character[];
 
 /** Which attack card a defense blocks (rules.md, 2026-12-12): an index into
- *  `options`, the enemy cards still to resolve that aim at `body`; null
+ *  `options`, the single-target enemy cards still to resolve that aim at
+ *  `body` (an area card meets every defense anyway); null
  *  leaves the defense to block the first card whose blow reaches it. */
 export type BlockChooser = (
   engine: CombatEngine, defender: Character, def: ActionDefinition, body: Character, options: readonly PendingSummary[],
@@ -920,11 +921,12 @@ export class CombatEngine implements EngineApi, AIView {
   }
 
   /** The attack card `defender`'s defense blocks on `body`, chosen among the
-   *  enemy cards still to resolve that aim there (`blockChooser`). With none
+   *  single-target enemy cards still to resolve that aim there (`blockChooser`). With none
    *  chosen it stays open, and blocks the first card whose blow reaches it. */
   private chooseBlock(defender: Character, def: ActionDefinition, body: Character): void {
+    // An area card is met by every defense on the body anyway: not a choice.
     const options = this.pendingSummary().filter(p => !p.resolved && !p.cancelled && p.actor.team !== defender.team
-      && p.actor.isAlive() && !!p.targets?.includes(body));
+      && p.actor.isAlive() && !!p.targets?.includes(body) && p.targets.length === 1);
     if (!options.length) return;
     const pick = options.length === 1 ? 0 : this.blockChooser?.(this, defender, def, body, options) ?? null;
     const chosen = pick === null ? undefined : options[pick];
@@ -935,11 +937,14 @@ export class CombatEngine implements EngineApi, AIView {
 
   /** A defense blocks ONE attack card (rules.md, 2026-12-12): the defenses
    *  in `defenses` that meet this blow on `covered`. A blow from no card
-   *  meets none. A defense that has not chosen its card is bound to the first
-   *  card whose blow reaches it. */
+   *  meets none. An area blow (one roll over several bodies) meets every
+   *  defense on the body, whatever card it blocks. Otherwise a defense meets
+   *  only its card's blows; one that has not chosen its card is bound to the
+   *  first card whose blow reaches it. */
   private meeting(defenses: Defense[], covered: Character, blow: Blow): Defense[] {
     const card = blow.meetsAs;
     if (!card || !defenses.length) return [];
+    if (blow.info.targets.length > 1) return defenses;
     const { blocks } = this.wallOf(covered);
     return defenses.filter(d => {
       const key = this.defenseKey(d);

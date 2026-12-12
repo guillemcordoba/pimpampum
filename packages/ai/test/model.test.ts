@@ -136,6 +136,11 @@ describe('a restricted search plays only what it is allowed to', () => {
 
   /** Play `rounds` rounds and tally what team 0 actually played, by type. */
   function typesPlayed(restrict: ActionType[] | undefined, rounds = 6): Record<string, number> {
+    // Seeded (CLAUDE.md, "Randomness is seeded"): unseeded, the free hand
+    // played only attacks in about one run in four under the one-card rule.
+    return withSeed(7, () => playTypes(restrict, rounds));
+  }
+  function playTypes(restrict: ActionType[] | undefined, rounds: number): Record<string, number> {
     const heroes = [mk('H1'), mk('H2')];
     const villains = [mk('V1'), mk('V2')];
     const chooser = lookaheadChooser(

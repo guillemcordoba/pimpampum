@@ -80,7 +80,7 @@ goal states its done-check: something the night can run and read on its own.
   search's players choose (`pickBlockedCard`); a blocker blocks the blocked
   enemy's card. Cards to look at again under the rule: Remolí (its text says
   "every hero whose blow it holds"), Búnquer and Forma de pop (one defense
-  over the party: now one card per body), Ràfega desviadora (a turned blow
+  over the party: now one single-target card per body, every area attack), Ràfega desviadora (a turned blow
   can no longer be blocked), the artificer's gadgets (marked as blows from no
   card). The web app has no prompt for a human's block choice yet: a human
   seat's defense blocks the first card to reach it. The audit of every defense

@@ -5,7 +5,8 @@
  * A standing wall defends like a live defense and joins any guard into a
  * wall. A DEFENSE BLOCKS ONE ATTACK CARD (the user, 2026-12-12): it rolls once
  * a round and meets, whole, every blow of the one card it blocks on the body
- * it covers; other cards' blows pass it by, and so does a blow from no card
+ * it covers; other cards' blows pass it by — save an area attack, which meets
+ * every defense on the body — and so does a blow from no card
  * (a counter, a returned blow). An extra blow that is part of a card (a blade
  * of it, its second blow: `ofCard`) is met as that card.
  */
@@ -263,6 +264,20 @@ describe('a defense blocks one attack card', () => {
     // Both guard D and block A's card: a wall of 7 holds it. B's 6 lands on D.
     playRound(e, twoOnOne([{ team: 1, idx: 0, actionIdx: 0, targets: [at(1, 0)] }, { team: 1, idx: 1, actionIdx: 0, targets: [at(1, 0)] }]));
     expect([d.currentPV, g.currentPV]).toEqual([100 - 6, 100]);
+  });
+
+  it('an area attack meets every defense on a body, whatever card each blocks', () => {
+    const d = fighter('D', [parry(3)], { pv: 100 });
+    const g = fighter('G', [parry(4)], { pv: 100 });
+    const sweep = attackCard('sweep', { dice: one(), rollBonus: 8, targetCount: 99 });
+    const e = new CombatEngine([fighter('A', [hit(5)]), fighter('B', [sweep])], [d, g], { registry: registry() });
+    playRound(e, [
+      { team: 0, idx: 0, actionIdx: 0, targets: [at(1, 0)] }, { team: 0, idx: 1, actionIdx: 0 },
+      { team: 1, idx: 0, actionIdx: 0, targets: [at(1, 0)] }, { team: 1, idx: 1, actionIdx: 0, targets: [at(1, 0)] },
+    ]);
+    // Both guard D and block A's 5: held by 7. The sweep's 9 meets the same 7
+    // on D (2, shared 1 and 1) and nothing on G, who guards D (9).
+    expect([d.currentPV, g.currentPV]).toEqual([100 - 1, 100 - 1 - 9]);
   });
 
   it('a wall that breaks shares the damage among its members, the odd point to its weak link', () => {
